@@ -128,3 +128,57 @@ def preprocessing_view(result, info, key_prefix: str) -> None:
                          + " (masked in the processed text)"))
         st.table({"Detail": [r[0] for r in rows], "Found": [r[1] for r in rows]})
         st.caption("Found with fixed patterns, so unusual formats can be missed.")
+
+
+CATEGORY_NEXT_STEPS = {
+    "Payment and Billing": "Check the payment records for this customer and confirm what was charged.",
+    "Delivery and Shipping": "Check the order's shipping status and give the customer an update.",
+    "Refund and Returns": "Check the return or refund status and tell the customer where it stands.",
+    "Technical Issues": "Try to reproduce the problem or pass it to the technical team with the details.",
+    "Account and Login": "Verify the customer's identity before making any account change.",
+    "Product Complaints": "Ask for photos or details if needed, then follow the product complaint process.",
+    "Subscription Issues": "Check the customer's plan and billing dates before replying.",
+    "Other": "Read the message and route it to the right team.",
+}
+
+
+def category_view(pred, metrics: dict | None = None) -> None:
+    """Show a category prediction with confidence, reasons and alternatives."""
+    st.markdown(badge("ml") + " Learned from labelled example tickets", unsafe_allow_html=True)
+    if pred.is_empty:
+        st.warning("There are no meaningful words to classify in this message.")
+        return
+    c1, c2 = st.columns([2, 1])
+    c1.metric("Predicted category", pred.label)
+    c2.metric("Model confidence", f"{pred.confidence:.0%}")
+    st.progress(min(max(pred.confidence, 0.0), 1.0))
+    if pred.is_uncertain:
+        st.warning("**Uncertain — please review.** The model's top choice has less than 50% "
+                   "confidence, so treat it as a suggestion only.")
+
+    why = []
+    if pred.top_terms:
+        why.append("Words in this message that pointed to this category: "
+                   + ", ".join(f"*{escape_md(t)}*" for t, _ in pred.top_terms) + ".")
+    else:
+        why.append("No single word stood out; the decision came from the message as a whole.")
+    if len(pred.probabilities) > 1:
+        second, p2 = pred.probabilities[1]
+        why.append(f"Next most likely: **{escape_md(second)}** ({p2:.0%}).")
+    explain(f"The model thinks this ticket is mainly about {pred.label.lower()}.", why,
+            CATEGORY_NEXT_STEPS.get(pred.label, "Review the ticket."))
+
+    with st.expander("All categories and how confident the model is"):
+        st.dataframe({"Category": [c for c, _ in pred.probabilities],
+                      "Probability": [f"{p:.1%}" for _, p in pred.probabilities]},
+                     hide_index=True)
+        st.caption("'Confidence' is the model's own probability estimate. It is not a "
+                   "guarantee: the model can be confidently wrong.")
+    if metrics:
+        t, h = metrics.get("test", {}), metrics.get("handwritten_check")
+        msg = (f"How reliable is this? On held-out synthetic tickets the model was right "
+               f"{t.get('accuracy', 0):.0%} of the time")
+        if h:
+            msg += (f"; on {h['n']} hand-written, more realistic tickets it was right "
+                    f"{h['accuracy']:.0%} of the time")
+        st.caption(msg + ". Expect lower accuracy on real customer messages.")

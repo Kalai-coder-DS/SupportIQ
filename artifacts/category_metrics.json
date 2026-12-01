@@ -1,0 +1,389 @@
+{
+  "model_name": "TF-IDF words + Linear SVM",
+  "selection": "Highest mean macro-F1 in 5-fold cross-validation on the training data.",
+  "trained_at": "2026-12-01 18:21:03",
+  "environment": {
+    "python": "3.12.10",
+    "scikit_learn": "1.9.1"
+  },
+  "data": {
+    "source": "SupportIQ synthetic dataset (data/sample/sample_tickets.csv)",
+    "rows_usable": 3000,
+    "duplicates_removed_before_split": 95,
+    "train_rows": 2324,
+    "test_rows": 581,
+    "sha256": "630250b8f0aa39bc886011cfe1cb547f1c476230b371ec276951804bd5ceb38a",
+    "input": "message text only",
+    "train_class_counts": {
+      "Delivery and Shipping": 474,
+      "Payment and Billing": 433,
+      "Refund and Returns": 385,
+      "Technical Issues": 293,
+      "Account and Login": 270,
+      "Product Complaints": 249,
+      "Subscription Issues": 137,
+      "Other": 83
+    }
+  },
+  "train_test_overlap": 0,
+  "cv_comparison": [
+    {
+      "model": "TF-IDF words + Linear SVM",
+      "cv_macro_f1_mean": 0.9618802642900703,
+      "cv_macro_f1_std": 0.009822416770864663,
+      "cv_accuracy_mean": 0.9642816091954023,
+      "seconds": 2.12
+    },
+    {
+      "model": "TF-IDF words+characters + Logistic Regression",
+      "cv_macro_f1_mean": 0.9590883991629099,
+      "cv_macro_f1_std": 0.00801729749003006,
+      "cv_accuracy_mean": 0.9608416759362253,
+      "seconds": 5.23
+    },
+    {
+      "model": "TF-IDF words+characters + Linear SVM",
+      "cv_macro_f1_mean": 0.9587669652043666,
+      "cv_macro_f1_std": 0.008679566688373422,
+      "cv_accuracy_mean": 0.9612717834631072,
+      "seconds": 3.47
+    },
+    {
+      "model": "TF-IDF words + Logistic Regression",
+      "cv_macro_f1_mean": 0.9579056070160974,
+      "cv_macro_f1_std": 0.01058375899170457,
+      "cv_accuracy_mean": 0.9608407489803487,
+      "seconds": 3.14
+    },
+    {
+      "model": "TF-IDF words + Naive Bayes",
+      "cv_macro_f1_mean": 0.9497616055932265,
+      "cv_macro_f1_std": 0.007262967891107757,
+      "cv_accuracy_mean": 0.9552484241750093,
+      "seconds": 2.22
+    },
+    {
+      "model": "Baseline: always predict the most common category",
+      "cv_macro_f1_mean": 0.042351616406848966,
+      "cv_macro_f1_std": 0.00015887118997322307,
+      "cv_accuracy_mean": 0.203959028550241,
+      "seconds": 2.12
+    }
+  ],
+  "test": {
+    "n": 581,
+    "accuracy": 0.9655765920826161,
+    "macro_f1": 0.9608014107721179,
+    "weighted_f1": 0.9655039942479858,
+    "per_class": {
+      "Payment and Billing": {
+        "precision": 0.9629629629629629,
+        "recall": 0.9541284403669725,
+        "f1": 0.9585253456221198,
+        "support": 109
+      },
+      "Delivery and Shipping": {
+        "precision": 0.9669421487603306,
+        "recall": 0.9915254237288136,
+        "f1": 0.9790794979079498,
+        "support": 118
+      },
+      "Refund and Returns": {
+        "precision": 1.0,
+        "recall": 0.9583333333333334,
+        "f1": 0.9787234042553191,
+        "support": 96
+      },
+      "Technical Issues": {
+        "precision": 0.9487179487179487,
+        "recall": 1.0,
+        "f1": 0.9736842105263158,
+        "support": 74
+      },
+      "Account and Login": {
+        "precision": 0.9545454545454546,
+        "recall": 0.9402985074626866,
+        "f1": 0.9473684210526315,
+        "support": 67
+      },
+      "Product Complaints": {
+        "precision": 0.9516129032258065,
+        "recall": 0.9516129032258065,
+        "f1": 0.9516129032258065,
+        "support": 62
+      },
+      "Subscription Issues": {
+        "precision": 0.9705882352941176,
+        "recall": 0.9705882352941176,
+        "f1": 0.9705882352941176,
+        "support": 34
+      },
+      "Other": {
+        "precision": 0.95,
+        "recall": 0.9047619047619048,
+        "f1": 0.926829268292683,
+        "support": 21
+      }
+    },
+    "labels": [
+      "Payment and Billing",
+      "Delivery and Shipping",
+      "Refund and Returns",
+      "Technical Issues",
+      "Account and Login",
+      "Product Complaints",
+      "Subscription Issues",
+      "Other"
+    ],
+    "confusion_matrix": [
+      [
+        104,
+        1,
+        0,
+        2,
+        1,
+        1,
+        0,
+        0
+      ],
+      [
+        0,
+        117,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        1,
+        92,
+        1,
+        1,
+        1,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        74,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        2,
+        1,
+        0,
+        0,
+        63,
+        0,
+        0,
+        1
+      ],
+      [
+        1,
+        1,
+        0,
+        1,
+        0,
+        59,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        33,
+        0
+      ],
+      [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        19
+      ]
+    ],
+    "report_text": "                       precision    recall  f1-score   support\n\n  Payment and Billing       0.96      0.95      0.96       109\nDelivery and Shipping       0.97      0.99      0.98       118\n   Refund and Returns       1.00      0.96      0.98        96\n     Technical Issues       0.95      1.00      0.97        74\n    Account and Login       0.95      0.94      0.95        67\n   Product Complaints       0.95      0.95      0.95        62\n  Subscription Issues       0.97      0.97      0.97        34\n                Other       0.95      0.90      0.93        21\n\n             accuracy                           0.97       581\n            macro avg       0.96      0.96      0.96       581\n         weighted avg       0.97      0.97      0.97       581\n",
+    "confidence": {
+      "threshold": 0.5,
+      "share_flagged_uncertain": 0.0017211703958691649,
+      "accuracy_when_confident": 0.9672413793103448,
+      "accuracy_when_uncertain": 0.0,
+      "mean_top_probability": 0.9338619641617375
+    }
+  },
+  "fit_seconds": 0.67,
+  "handwritten_check": {
+    "n": 48,
+    "accuracy": 0.7708333333333334,
+    "macro_f1": 0.7582167832167832,
+    "weighted_f1": 0.7582167832167833,
+    "per_class": {
+      "Payment and Billing": {
+        "precision": 0.8571428571428571,
+        "recall": 1.0,
+        "f1": 0.9230769230769231,
+        "support": 6
+      },
+      "Delivery and Shipping": {
+        "precision": 0.8,
+        "recall": 0.6666666666666666,
+        "f1": 0.7272727272727273,
+        "support": 6
+      },
+      "Refund and Returns": {
+        "precision": 0.5714285714285714,
+        "recall": 0.6666666666666666,
+        "f1": 0.6153846153846154,
+        "support": 6
+      },
+      "Technical Issues": {
+        "precision": 0.6666666666666666,
+        "recall": 1.0,
+        "f1": 0.8,
+        "support": 6
+      },
+      "Account and Login": {
+        "precision": 0.8333333333333334,
+        "recall": 0.8333333333333334,
+        "f1": 0.8333333333333334,
+        "support": 6
+      },
+      "Product Complaints": {
+        "precision": 0.6666666666666666,
+        "recall": 0.6666666666666666,
+        "f1": 0.6666666666666666,
+        "support": 6
+      },
+      "Subscription Issues": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 6
+      },
+      "Other": {
+        "precision": 1.0,
+        "recall": 0.3333333333333333,
+        "f1": 0.5,
+        "support": 6
+      }
+    },
+    "labels": [
+      "Payment and Billing",
+      "Delivery and Shipping",
+      "Refund and Returns",
+      "Technical Issues",
+      "Account and Login",
+      "Product Complaints",
+      "Subscription Issues",
+      "Other"
+    ],
+    "confusion_matrix": [
+      [
+        6,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        4,
+        1,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        0,
+        4,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        6,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        1,
+        0,
+        5,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        1,
+        1,
+        0,
+        4,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        6,
+        0
+      ],
+      [
+        0,
+        1,
+        0,
+        2,
+        0,
+        1,
+        0,
+        2
+      ]
+    ],
+    "report_text": "                       precision    recall  f1-score   support\n\n  Payment and Billing       0.86      1.00      0.92         6\nDelivery and Shipping       0.80      0.67      0.73         6\n   Refund and Returns       0.57      0.67      0.62         6\n     Technical Issues       0.67      1.00      0.80         6\n    Account and Login       0.83      0.83      0.83         6\n   Product Complaints       0.67      0.67      0.67         6\n  Subscription Issues       1.00      1.00      1.00         6\n                Other       1.00      0.33      0.50         6\n\n             accuracy                           0.77        48\n            macro avg       0.80      0.77      0.76        48\n         weighted avg       0.80      0.77      0.76        48\n",
+    "confidence": {
+      "threshold": 0.5,
+      "share_flagged_uncertain": 0.10416666666666663,
+      "accuracy_when_confident": 0.813953488372093,
+      "accuracy_when_uncertain": 0.4,
+      "mean_top_probability": 0.8346328292527895
+    },
+    "source": "data\\eval\\handwritten_eval_set.csv"
+  },
+  "total_seconds": 20.3,
+  "model_file_kb": 755.1
+}

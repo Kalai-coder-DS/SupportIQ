@@ -5,9 +5,9 @@ tickets. It reads each customer message, explains its results in plain English, 
 clear line between **model predictions**, **rule-based outputs**, **statistics** and
 **AI-generated suggestions**.
 
-> **Project status:** in active development — Phases 1–4 of 12 are complete.
-> Category prediction, sentiment, priority, AI reply suggestions and the analytics dashboard
-> are planned and not yet built. Pages for those features say so instead of showing made-up
+> **Project status:** in active development — Phases 1–5 of 12 are complete.
+> Sentiment, priority, AI reply suggestions and the analytics dashboard are planned and not
+> yet built. Pages for those features say so instead of showing made-up
 > results.
 
 ## What works today
@@ -18,7 +18,8 @@ clear line between **model predictions**, **rule-based outputs**, **statistics**
 | Storage | SQLite database that survives restarts; separate **My tickets** and **Demo data** workspaces |
 | Submit Ticket | Single-ticket form with double-submission protection; CSV upload with preview, rejected rows and warnings |
 | Ticket Management | Search, filters, ticket details, status changes with history, internal notes |
-| Analyse Ticket | Step-by-step text preprocessing view (original vs processed text) and extracted details |
+| Analyse Ticket | Step-by-step text preprocessing view, extracted details, and an explained **category prediction** with confidence |
+| Category model | TF-IDF + linear models compared with cross-validation; honest test and real-world-style evaluation (see below) |
 | Demo data | 3,000 **synthetic** tickets across 8 categories, generated with a fixed seed |
 
 ## Tech stack
@@ -37,8 +38,10 @@ supportiq/
   data/                 Schema, validation, PII scan, ingestion, synthetic data generator
   db/                   SQLite schema and repository (all database access)
   nlp/                  Text preprocessing and detail extraction
+  models/               Category model training, evaluation and prediction
   ui/                   Theme, shared components, app state
-scripts/                Build sample data, generate the data quality report
+scripts/                Build sample data, data quality report, train the category model
+artifacts/              Trained model, its measured metrics and model card
 data/sample/            Synthetic demo data, upload template, practice file with errors
 data/eval/              Hand-written evaluation tickets (never used for training)
 data/test_upload/       Realistic tickets for trying the CSV upload
@@ -60,10 +63,13 @@ pip install -r requirements.txt
 python scripts\build_sample_data.py
 python scripts\data_quality_report.py
 
-# 4. Run the tests
+# 4. (Optional) retrain the category model (about 10 seconds)
+python scripts\train_model.py
+
+# 5. Run the tests
 python -m pytest -q
 
-# 5. Start the app (opens http://localhost:8501)
+# 6. Start the app (opens http://localhost:8501)
 streamlit run app.py
 ```
 
@@ -88,6 +94,21 @@ will be optimistic; a separate set of hand-written tickets is used as a realisti
 Patterns such as volumes and resolution times are generator assumptions, not insights.
 Details: `docs/data_dictionary.md` and `docs/data_quality_report.md`.
 
+## Category model results
+
+Measured by `scripts/train_model.py` (details in `artifacts/model_card.md` and the
+*Technical insights* section of the About page):
+
+| Evaluation | Tickets | Accuracy | Macro-F1 |
+|---|---|---|---|
+| Held-out test set (synthetic) | 581 | 96.6% | 96.1% |
+| Hand-written, more realistic tickets (never used for training) | 48 | 77.1% | 75.8% |
+
+The drop from the synthetic test set to hand-written tickets is expected: synthetic text is far
+more regular than real messages. The hand-written figure is the better guide, but with only
+48 tickets it is a rough estimate. Duplicates were removed before the train/test split,
+and only the message text is used as input.
+
 ## Roadmap
 
 | Phase | Scope | Status |
@@ -96,7 +117,7 @@ Details: `docs/data_dictionary.md` and `docs/data_quality_report.md`.
 | 2 | Dataset, data dictionary, validation | ✅ Done |
 | 3 | SQLite storage, ingestion, ticket management, app shell | ✅ Done |
 | 4 | NLP preprocessing pipeline | ✅ Done |
-| 5 | Ticket category classification (TF-IDF + linear models, honest evaluation) | Planned |
+| 5 | Ticket category classification (TF-IDF + linear models, honest evaluation) | ✅ Done |
 | 6 | Sentiment analysis (rule-based, labelled as such) | Planned |
 | 7 | Transparent priority and urgency scoring | Planned |
 | 8 | Optional AI response suggestions with safe fallback | Planned |
@@ -109,6 +130,7 @@ The full plan is in `docs/PHASE1_PLAN.md`.
 
 ## Limitations (current)
 
-- No category, sentiment or priority analysis yet (Phases 5–7).
+- No sentiment or priority analysis yet (Phases 6–7).
+- The category model is trained on synthetic data; retrain on real labelled tickets before relying on it.
 - Text processing is designed for English.
 - Detail extraction (order numbers, amounts) uses fixed patterns and can miss unusual formats.

@@ -4,6 +4,7 @@ import streamlit as st
 
 from supportiq.data import schema
 from supportiq.db.repository import TicketNotFoundError
+from supportiq.models.classifier import ModelUnavailableError, predict
 from supportiq.nlp.preprocessing import extract_info, preprocess
 from supportiq.ui import components as ui
 from supportiq.ui.state import WORKSPACE_LABELS, current_workspace, get_repo
@@ -101,9 +102,20 @@ with left:
                               key_prefix=f"tm_{ticket['ticket_id']}")
     with st.container(border=True):
         st.markdown("**Analysis**")
-        st.caption("Predicted category, sentiment, priority and a suggested reply will appear "
-                   "here once Phases 5–8 are built. The *known category* above comes from the "
-                   "uploaded data, not from a model.")
+        try:
+            pred = predict(ticket["message"])
+        except ModelUnavailableError as exc:
+            st.error(f"Category prediction is unavailable: {exc}")
+        else:
+            ui.category_view(pred)
+            known = ticket["category_label"]
+            if known and pred.label:
+                if known == pred.label:
+                    st.success(f"Matches the known category from the data ({known}).")
+                else:
+                    st.info(f"The known category in the data is **{ui.escape_md(known)}**, so "
+                            "the model got this one wrong.")
+        st.caption("Sentiment, priority and a suggested reply will be added in Phases 6–8.")
 
 with right:
     with st.container(border=True):

@@ -90,3 +90,19 @@ def test_management_lists_demo_tickets():
     assert any("3,000" in m.value for m in at.markdown)
     at.text_input(key="tm_search").input("zzzz-no-such-ticket").run()
     assert any("No tickets match" in i.value for i in at.info)
+
+
+def test_analyse_page_shows_category_prediction():
+    at = AppTest.from_file(app_file("app_pages/analyse_ticket.py"), default_timeout=TIMEOUT).run()
+    at.button(key="sample_Double charge").click().run()
+    at.button(key="an_go").click().run()
+    no_exceptions(at)
+    labels = {m.label: m.value for m in at.metric}
+    assert labels.get("Predicted category") == "Payment and Billing"
+    assert labels.get("Model confidence", "").endswith("%")
+
+
+def test_about_page_shows_measured_metrics():
+    at = AppTest.from_file(app_file("app_pages/about.py"), default_timeout=TIMEOUT).run()
+    no_exceptions(at)
+    assert any(m.label.startswith("Test accuracy") for m in at.metric)
