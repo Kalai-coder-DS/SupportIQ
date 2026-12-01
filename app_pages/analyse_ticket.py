@@ -1,0 +1,55 @@
+import streamlit as st
+
+from supportiq import config
+from supportiq.nlp.preprocessing import extract_info, preprocess
+from supportiq.ui import components as ui
+
+ui.page_header("Analyse Ticket",
+               "Paste a customer message to see how SupportIQ reads it. More analysis is added "
+               "phase by phase.")
+
+SAMPLES = {
+    "Delayed paid order": "I paid for my order three days ago, but I still haven't received "
+                          "it. I have contacted support twice, but nobody has responded.",
+    "Double charge": "Hi team, I was charged ₹1,299 twice for order #482193. Please refund the "
+                     "extra payment. Thanks.",
+    "App problem": "The app is NOT working on my iPhone since the update — I get a 500 error "
+                   "on the checkout page. Can't place any order!!",
+}
+
+
+def _use_sample(text: str) -> None:
+    st.session_state["an_text"] = text
+    st.session_state.pop("an_result", None)
+
+
+st.markdown("**Try an example:**")
+cols = st.columns(len(SAMPLES))
+for col, (label, text) in zip(cols, SAMPLES.items()):
+    col.button(label, on_click=_use_sample, args=(text,), key=f"sample_{label}")
+
+text = st.text_area("Customer message", key="an_text", height=130,
+                    max_chars=config.MESSAGE_HARD_LIMIT,
+                    placeholder="Paste or type a customer message…")
+if st.button("Analyse", type="primary", key="an_go"):
+    if not text.strip():
+        st.error("Please enter a message to analyse.")
+        st.session_state.pop("an_result", None)
+    else:
+        st.session_state["an_result"] = text
+
+analysed = st.session_state.get("an_result")
+if analysed is not None:
+    if analysed != text:
+        st.caption("The message has changed since it was analysed. Click **Analyse** to "
+                   "update the results.")
+    st.subheader("1. How the system reads the message")
+    ui.preprocessing_view(preprocess(analysed), extract_info(analysed), key_prefix="an")
+
+    st.subheader("Still to come")
+    st.info("Category prediction (Phase 5), sentiment (Phase 6), priority (Phase 7) and a "
+            "suggested reply (Phase 8) will appear below this section as they are built. "
+            "Nothing is shown for them yet, rather than showing made-up results.")
+else:
+    st.caption("Results appear here after you click **Analyse**. Messages typed here are not "
+               "saved — use *Submit Ticket* to save a ticket.")

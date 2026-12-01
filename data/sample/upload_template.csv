@@ -1,0 +1,3 @@
+ticket_id,message,customer_id,subject,channel,department,created_at,status,resolved_at,category
+TKT-000001,I paid for my order three days ago but haven't received it. I contacted support twice and nobody replied.,CUST-00001,Order not received,Email,Logistics,2026-11-28 10:15:00,Open,,Delivery and Shipping
+TKT-000002,How do I change the email address on my account?,CUST-00002,,Chat,,2026-11-27,Resolved,2026-11-27 16:40,

@@ -1,0 +1,130 @@
+"""Reusable UI pieces. Any user-supplied text is escaped before going into HTML."""
+from __future__ import annotations
+
+import html
+
+import streamlit as st
+
+from supportiq.ui.text import escape_md  # noqa: F401  (re-exported for pages)
+
+BADGES = {
+    "ml": "ML model",
+    "rule": "Rule-based",
+    "stat": "Statistic",
+    "ai": "AI suggestion — not sent",
+    "synthetic": "Synthetic demo data",
+}
+
+
+def flash(key: str = "flash") -> None:
+    """Show (once) a message stored before a rerun."""
+    msg = st.session_state.pop(key, None)
+    if msg:
+        st.success(msg)
+
+
+def badge(kind: str) -> str:
+    return f'<span class="siq-badge {kind}">{html.escape(BADGES[kind])}</span>'
+
+
+def page_header(title: str, subtitle: str | None = None) -> None:
+    st.title(title)
+    if subtitle:
+        st.markdown(f'<p class="siq-muted">{html.escape(subtitle)}</p>', unsafe_allow_html=True)
+
+
+def card(title: str, body: str) -> None:
+    st.markdown(f'<div class="siq-card"><h4>{html.escape(title)}</h4>'
+                f'<p>{html.escape(body)}</p></div>', unsafe_allow_html=True)
+
+
+def flow(steps: list[str]) -> None:
+    parts = []
+    for i, step in enumerate(steps):
+        if i:
+            parts.append('<span class="siq-arrow">→</span>')
+        parts.append(f'<span class="siq-step">{html.escape(step)}</span>')
+    st.markdown(f'<div class="siq-flow">{"".join(parts)}</div>', unsafe_allow_html=True)
+
+
+def coming_soon(phase: str, what: list[str]) -> None:
+    st.info(f"This page is planned for **{phase}** and isn't built yet. Nothing on it is "
+            "simulated in the meantime.")
+    st.markdown("**What it will do:**")
+    for item in what:
+        st.markdown(f"- {item}")
+
+
+def show_message(label: str, text: str, height: int = 140, key: str | None = None) -> None:
+    """Display a customer's message as plain text (never rendered as Markdown/HTML)."""
+    st.text_area(label, value=text, height=height, disabled=True, key=key)
+
+
+def explain(meaning: str, why: str | list[str], next_step: str) -> None:
+    """The three questions every important result answers."""
+    st.markdown(f"**What it means:** {escape_md(meaning)}")
+    if isinstance(why, list):
+        st.markdown("**Why:**")
+        for item in why:
+            st.markdown(f"- {item}")
+    else:
+        st.markdown(f"**Why:** {why}")
+    st.markdown(f"**What to do next:** {escape_md(next_step)}")
+
+
+def preprocessing_view(result, info, key_prefix: str) -> None:
+    """Show original vs processed text, what changed, every step and extracted details.
+
+    ``result`` is a PreprocessResult and ``info`` an ExtractedInfo.
+    """
+    st.markdown(badge("rule") + " Fixed processing steps — no learning involved",
+                unsafe_allow_html=True)
+    if result.is_empty:
+        st.warning("After cleaning, no meaningful words are left in this message, so it "
+                   "can't be analysed reliably. Check the message or read it manually.")
+    c1, c2 = st.columns(2)
+    with c1:
+        show_message("Original message (kept exactly as written)", result.original,
+                     key=f"{key_prefix}_orig")
+    with c2:
+        show_message("Processed text (what the model will read)", result.clean_text or "—",
+                     key=f"{key_prefix}_clean")
+
+    placeholders = sorted({t for t in result.tokens if "_" in t})
+    why = [f"{len(result.removed_stopwords)} filler word(s) removed, such as "
+           f"{', '.join(escape_md(w) for w in list(dict.fromkeys(result.removed_stopwords))[:5])}."
+           if result.removed_stopwords else "No filler words needed removing."]
+    if result.kept_negations:
+        why.append("Negation words kept on purpose: "
+                   + ", ".join(f"*{escape_md(w)}*" for w in dict.fromkeys(result.kept_negations))
+                   + " — they can reverse the meaning of a sentence.")
+    if placeholders:
+        why.append("Replaced with labels: " + ", ".join(f"`{p}`" for p in placeholders) + ".")
+    explain("This shorter version keeps the words that describe the problem. The category "
+            "model (Phase 5) will learn from text like this.", why,
+            "Nothing — this happens automatically. If important words disappeared, tell the "
+            "developer; the original message is always kept.")
+
+    with st.expander("See every step"):
+        for i, step in enumerate(result.steps, 1):
+            st.markdown(f"**{i}. {escape_md(step.name)}** — {escape_md(step.explanation)}")
+            st.text(step.output or "(empty)")
+
+    st.markdown("**Details found in the message** " + badge("rule"), unsafe_allow_html=True)
+    if info.is_empty():
+        st.caption("No order numbers, amounts, time periods, links or personal data found.")
+    else:
+        rows = []
+        if info.order_numbers:
+            rows.append(("Order numbers", ", ".join(info.order_numbers)))
+        if info.money_amounts:
+            rows.append(("Money amounts", ", ".join(info.money_amounts)))
+        if info.durations:
+            rows.append(("Time periods mentioned", ", ".join(info.durations)))
+        if info.urls:
+            rows.append(("Web links", str(info.urls)))
+        if info.personal_data:
+            rows.append(("Possible personal data", ", ".join(info.personal_data)
+                         + " (masked in the processed text)"))
+        st.table({"Detail": [r[0] for r in rows], "Found": [r[1] for r in rows]})
+        st.caption("Found with fixed patterns, so unusual formats can be missed.")
