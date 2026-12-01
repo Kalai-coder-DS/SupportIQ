@@ -8,6 +8,6 @@ python-dotenv>=1.0
 requests>=2.31
 pytest>=8.0
 streamlit>=1.40
+vaderSentiment>=3.3
 # Added in later phases:
 # plotly>=5.20         (Phase 9 – charts)
-# vaderSentiment>=3.3  (Phase 6 – rule-based sentiment)

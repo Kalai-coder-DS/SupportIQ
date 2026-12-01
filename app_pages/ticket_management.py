@@ -6,6 +6,7 @@ from supportiq.data import schema
 from supportiq.db.repository import TicketNotFoundError
 from supportiq.models.classifier import ModelUnavailableError, predict
 from supportiq.nlp.preprocessing import extract_info, preprocess
+from supportiq.sentiment import vader
 from supportiq.ui import components as ui
 from supportiq.ui.state import WORKSPACE_LABELS, current_workspace, get_repo
 
@@ -115,7 +116,12 @@ with left:
                 else:
                     st.info(f"The known category in the data is **{ui.escape_md(known)}**, so "
                             "the model got this one wrong.")
-        st.caption("Sentiment, priority and a suggested reply will be added in Phases 6–8.")
+        st.divider()
+        try:
+            ui.sentiment_view(vader.analyse(ticket["message"]))
+        except vader.SentimentUnavailableError as exc:
+            ui.sentiment_view(None, unavailable_message=str(exc))
+        st.caption("Priority and a suggested reply will be added in Phases 7–8.")
 
 with right:
     with st.container(border=True):

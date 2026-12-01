@@ -5,9 +5,8 @@ tickets. It reads each customer message, explains its results in plain English, 
 clear line between **model predictions**, **rule-based outputs**, **statistics** and
 **AI-generated suggestions**.
 
-> **Project status:** in active development — Phases 1–5 of 12 are complete.
-> Sentiment, priority, AI reply suggestions and the analytics dashboard are planned and not
-> yet built. Pages for those features say so instead of showing made-up
+> **Project status:** in active development — Phases 1–6 of 12 are complete.
+> Priority, AI reply suggestions and the analytics dashboard are planned and not yet built. Pages for those features say so instead of showing made-up
 > results.
 
 ## What works today
@@ -20,12 +19,13 @@ clear line between **model predictions**, **rule-based outputs**, **statistics**
 | Ticket Management | Search, filters, ticket details, status changes with history, internal notes |
 | Analyse Ticket | Step-by-step text preprocessing view, extracted details, and an explained **category prediction** with confidence |
 | Category model | TF-IDF + linear models compared with cross-validation; honest test and real-world-style evaluation (see below) |
+| Sentiment | Rule-based (VADER word list + a few support-specific words), with the words that drove each result |
 | Demo data | 3,000 **synthetic** tickets across 8 categories, generated with a fixed seed |
 
 ## Tech stack
 
 Python · pandas · NumPy · scikit-learn · Streamlit · SQLite · pytest
-(Plotly and VADER sentiment are added in later phases.) Everything runs on a normal laptop
+(Plotly is added in a later phase.) Sentiment uses the VADER word list (`vaderSentiment`). Everything runs on a normal laptop
 CPU — no GPU or large model downloads.
 
 ## Project structure
@@ -38,6 +38,7 @@ supportiq/
   data/                 Schema, validation, PII scan, ingestion, synthetic data generator
   db/                   SQLite schema and repository (all database access)
   nlp/                  Text preprocessing and detail extraction
+  sentiment/            Rule-based sentiment (VADER) with explanations
   models/               Category model training, evaluation and prediction
   ui/                   Theme, shared components, app state
 scripts/                Build sample data, data quality report, train the category model
@@ -64,7 +65,9 @@ python scripts\build_sample_data.py
 python scripts\data_quality_report.py
 
 # 4. (Optional) retrain the category model (about 10 seconds)
+#    and check sentiment against hand labels
 python scripts\train_model.py
+python scripts\evaluate_sentiment.py
 
 # 5. Run the tests
 python -m pytest -q
@@ -109,6 +112,14 @@ more regular than real messages. The hand-written figure is the better guide, bu
 48 tickets it is a rough estimate. Duplicates were removed before the train/test split,
 and only the message text is used as input.
 
+## Sentiment check
+
+Sentiment is rule-based (VADER), so there is no training score. Instead,
+`scripts/evaluate_sentiment.py` compares it with sentiment labels written by hand for the 48
+evaluation tickets (`data/eval/sentiment_labels.csv`, rules in
+`data/eval/SENTIMENT_LABEL_GUIDE.md`) and writes `artifacts/sentiment_eval.md`. With one
+annotator, 48 tickets and only one positive example, the result is a rough indication.
+
 ## Roadmap
 
 | Phase | Scope | Status |
@@ -118,7 +129,7 @@ and only the message text is used as input.
 | 3 | SQLite storage, ingestion, ticket management, app shell | ✅ Done |
 | 4 | NLP preprocessing pipeline | ✅ Done |
 | 5 | Ticket category classification (TF-IDF + linear models, honest evaluation) | ✅ Done |
-| 6 | Sentiment analysis (rule-based, labelled as such) | Planned |
+| 6 | Sentiment analysis (rule-based, labelled as such) | ✅ Done |
 | 7 | Transparent priority and urgency scoring | Planned |
 | 8 | Optional AI response suggestions with safe fallback | Planned |
 | 9 | Analytics dashboard and reports | Planned |
@@ -130,7 +141,8 @@ The full plan is in `docs/PHASE1_PLAN.md`.
 
 ## Limitations (current)
 
-- No sentiment or priority analysis yet (Phases 6–7).
+- No priority assessment yet (Phase 7).
+- Sentiment is rule-based: it can miss sarcasm, and polite complaints may read as neutral or positive.
 - The category model is trained on synthetic data; retrain on real labelled tickets before relying on it.
 - Text processing is designed for English.
 - Detail extraction (order numbers, amounts) uses fixed patterns and can miss unusual formats.

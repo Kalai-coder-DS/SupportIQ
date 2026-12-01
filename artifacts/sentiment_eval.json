@@ -1,0 +1,499 @@
+{
+  "vader_version": "unknown",
+  "thresholds": {
+    "positive": 0.05,
+    "negative": -0.05
+  },
+  "label_distribution": {
+    "negative": 30,
+    "neutral": 17,
+    "positive": 1
+  },
+  "with_domain_words": {
+    "use_domain_words": true,
+    "n": 48,
+    "agreement": 0.4375,
+    "agreement_excluding_borderline": 0.45454545454545453,
+    "per_class": {
+      "Negative": {
+        "tickets": 30,
+        "agreement": 0.4666666666666667
+      },
+      "Neutral": {
+        "tickets": 17,
+        "agreement": 0.35294117647058826
+      },
+      "Positive": {
+        "tickets": 1,
+        "agreement": 1.0
+      }
+    },
+    "confusion_matrix": {
+      "labels": [
+        "Negative",
+        "Neutral",
+        "Positive"
+      ],
+      "rows_are": "hand label",
+      "values": [
+        [
+          14,
+          9,
+          7
+        ],
+        [
+          4,
+          6,
+          7
+        ],
+        [
+          0,
+          0,
+          1
+        ]
+      ]
+    },
+    "disagreements": [
+      {
+        "ticket_id": "MY-0045",
+        "message": "what time does customer care close on sundays",
+        "hand_label": "Neutral",
+        "vader": "Positive",
+        "score": 0.494
+      },
+      {
+        "ticket_id": "MY-0026",
+        "message": "Got an email that my password was changed but I didn't change it. Now I can't get into my account. Please help asap",
+        "hand_label": "Negative",
+        "vader": "Positive",
+        "score": 0.758
+      },
+      {
+        "ticket_id": "MY-0028",
+        "message": "I would like you to close my account and delete my personal information as per your privacy policy.",
+        "hand_label": "Neutral",
+        "vader": "Positive",
+        "score": 0.361
+      },
+      {
+        "ticket_id": "MY-0022",
+        "message": "The app freezes on the OTP screen after I enter the code, have to force close it.",
+        "hand_label": "Negative",
+        "vader": "Neutral",
+        "score": -0.026
+      },
+      {
+        "ticket_id": "MY-0012",
+        "message": "My wallet cashback of 150 is not showing at checkout, it only lets me use 0.",
+        "hand_label": "Negative",
+        "vader": "Neutral",
+        "score": 0.0
+      },
+      {
+        "ticket_id": "MY-0013",
+        "message": "Returned the jeans on 2nd Nov, courier picked it up, but refund is still 'processing'. It has been more than 2 weeks now.",
+        "hand_label": "Negative",
+        "vader": "Neutral",
+        "score": 0.0
+      },
+      {
+        "ticket_id": "MY-0039",
+        "message": "is free delivery included in the Plus plan or only for Premium?",
+        "hand_label": "Neutral",
+        "vader": "Positive",
+        "score": 0.511
+      },
+      {
+        "ticket_id": "MY-0048",
+        "message": "I don't want to chat with a bot, can I speak to a real person on phone?",
+        "hand_label": "Neutral",
+        "vader": "Negative",
+        "score": -0.057
+      },
+      {
+        "ticket_id": "MY-0041",
+        "message": "If I start the 30 day free trial will you automatically charge my card after?",
+        "hand_label": "Neutral",
+        "vader": "Positive",
+        "score": 0.511
+      },
+      {
+        "ticket_id": "MY-0024",
+        "message": "Product photos are not loading in the app, only grey boxes. Internet is fine, other apps work.",
+        "hand_label": "Negative",
+        "vader": "Positive",
+        "score": 0.25
+      },
+      {
+        "ticket_id": "MY-0034",
+        "message": "Ordered a navy blue kurta and received a bright green one. Not what is shown in the picture at all.",
+        "hand_label": "Negative",
+        "vader": "Positive",
+        "score": 0.44
+      },
+      {
+        "ticket_id": "MY-0044",
+        "message": "We are a small office and want to order 40 chairs. Do you offer corporate pricing?",
+        "hand_label": "Neutral",
+        "vader": "Positive",
+        "score": 0.077
+      },
+      {
+        "ticket_id": "MY-0006",
+        "message": "It's my daughter's birthday on Friday and the cake stand I ordered 9 days back has not even been shipped yet. Please do something.",
+        "hand_label": "Negative",
+        "vader": "Positive",
+        "score": 0.318
+      },
+      {
+        "ticket_id": "MY-0025",
+        "message": "I'm not able to log in, it says incorrect password but I just reset it 10 minutes ago.",
+        "hand_label": "Negative",
+        "vader": "Neutral",
+        "score": 0.0
+      },
+      {
+        "ticket_id": "MY-0015",
+        "message": "refund came only 600 but i paid 899. where is the rest??",
+        "hand_label": "Negative",
+        "vader": "Neutral",
+        "score": 0.0
+      },
+      {
+        "ticket_id": "MY-0001",
+        "message": "Ordered a mixer grinder on the 18th, website still says 'out for delivery' since Saturday. Nobody has come. When will it actually reach?",
+        "hand_label": "Negative",
+        "vader": "Neutral",
+        "score": 0.026
+      },
+      {
+        "ticket_id": "MY-0029",
+        "message": "I accidentally created two accounts with different emails. Can you merge my order history into one?",
+        "hand_label": "Neutral",
+        "vader": "Negative",
+        "score": -0.103
+      },
+      {
+        "ticket_id": "MY-0040",
+        "message": "Paid for Family plan but my wife still can't see the member discounts on her account.",
+        "hand_label": "Negative",
+        "vader": "Neutral",
+        "score": 0.0
+      },
+      {
+        "ticket_id": "MY-0042",
+        "message": "Want to move from monthly to yearly billing on my membership. Will I get the discount?",
+        "hand_label": "Neutral",
+        "vader": "Positive",
+        "score": 0.077
+      },
+      {
+        "ticket_id": "MY-0030",
+        "message": "Signed up yesterday but the verification mail never came, checked spam folder also.",
+        "hand_label": "Negative",
+        "vader": "Positive",
+        "score": 0.395
+      },
+      {
+        "ticket_id": "MY-0004",
+        "message": "Your delivery person asked me for extra 50 rupees to hand over the package. Is this allowed??",
+        "hand_label": "Negative",
+        "vader": "Positive",
+        "score": 0.551
+      },
+      {
+        "ticket_id": "MY-0009",
+        "message": "why is there a convenience fee of 49 on my bill? it was not shown when I placed the order",
+        "hand_label": "Negative",
+        "vader": "Neutral",
+        "score": 0.0
+      },
+      {
+        "ticket_id": "MY-0027",
+        "message": "how do I change the mobile number linked to my account, old number is not active",
+        "hand_label": "Neutral",
+        "vader": "Negative",
+        "score": -0.168
+      },
+      {
+        "ticket_id": "MY-0035",
+        "message": "Your size chart says L is 40 inches but the shirt I received is clearly much smaller. Very misleading.",
+        "hand_label": "Negative",
+        "vader": "Positive",
+        "score": 0.233
+      },
+      {
+        "ticket_id": "MY-0047",
+        "message": "Suggestion: please add a dark mode to the app, it's hard to use at night.",
+        "hand_label": "Neutral",
+        "vader": "Positive",
+        "score": 0.226
+      },
+      {
+        "ticket_id": "MY-0019",
+        "message": "Every time I open my cart the app just closes. Using Samsung phone, app updated yesterday. Reinstalled twice, same thing.",
+        "hand_label": "Negative",
+        "vader": "Neutral",
+        "score": 0.0
+      },
+      {
+        "ticket_id": "MY-0014",
+        "message": "Bought a dress for a wedding, it doesn't fit at all. Can I still return it? Bought it 12 days ago.",
+        "hand_label": "Neutral",
+        "vader": "Negative",
+        "score": -0.276
+      }
+    ]
+  },
+  "vader_only": {
+    "use_domain_words": false,
+    "n": 48,
+    "agreement": 0.3958333333333333,
+    "agreement_excluding_borderline": 0.4090909090909091,
+    "per_class": {
+      "Negative": {
+        "tickets": 30,
+        "agreement": 0.4
+      },
+      "Neutral": {
+        "tickets": 17,
+        "agreement": 0.35294117647058826
+      },
+      "Positive": {
+        "tickets": 1,
+        "agreement": 1.0
+      }
+    },
+    "confusion_matrix": {
+      "labels": [
+        "Negative",
+        "Neutral",
+        "Positive"
+      ],
+      "rows_are": "hand label",
+      "values": [
+        [
+          12,
+          11,
+          7
+        ],
+        [
+          4,
+          6,
+          7
+        ],
+        [
+          0,
+          0,
+          1
+        ]
+      ]
+    },
+    "disagreements": [
+      {
+        "ticket_id": "MY-0045",
+        "message": "what time does customer care close on sundays",
+        "hand_label": "Neutral",
+        "vader": "Positive",
+        "score": 0.494
+      },
+      {
+        "ticket_id": "MY-0026",
+        "message": "Got an email that my password was changed but I didn't change it. Now I can't get into my account. Please help asap",
+        "hand_label": "Negative",
+        "vader": "Positive",
+        "score": 0.758
+      },
+      {
+        "ticket_id": "MY-0028",
+        "message": "I would like you to close my account and delete my personal information as per your privacy policy.",
+        "hand_label": "Neutral",
+        "vader": "Positive",
+        "score": 0.361
+      },
+      {
+        "ticket_id": "MY-0022",
+        "message": "The app freezes on the OTP screen after I enter the code, have to force close it.",
+        "hand_label": "Negative",
+        "vader": "Neutral",
+        "score": -0.026
+      },
+      {
+        "ticket_id": "MY-0012",
+        "message": "My wallet cashback of 150 is not showing at checkout, it only lets me use 0.",
+        "hand_label": "Negative",
+        "vader": "Neutral",
+        "score": 0.0
+      },
+      {
+        "ticket_id": "MY-0013",
+        "message": "Returned the jeans on 2nd Nov, courier picked it up, but refund is still 'processing'. It has been more than 2 weeks now.",
+        "hand_label": "Negative",
+        "vader": "Neutral",
+        "score": 0.0
+      },
+      {
+        "ticket_id": "MY-0039",
+        "message": "is free delivery included in the Plus plan or only for Premium?",
+        "hand_label": "Neutral",
+        "vader": "Positive",
+        "score": 0.511
+      },
+      {
+        "ticket_id": "MY-0048",
+        "message": "I don't want to chat with a bot, can I speak to a real person on phone?",
+        "hand_label": "Neutral",
+        "vader": "Negative",
+        "score": -0.057
+      },
+      {
+        "ticket_id": "MY-0041",
+        "message": "If I start the 30 day free trial will you automatically charge my card after?",
+        "hand_label": "Neutral",
+        "vader": "Positive",
+        "score": 0.511
+      },
+      {
+        "ticket_id": "MY-0024",
+        "message": "Product photos are not loading in the app, only grey boxes. Internet is fine, other apps work.",
+        "hand_label": "Negative",
+        "vader": "Positive",
+        "score": 0.25
+      },
+      {
+        "ticket_id": "MY-0034",
+        "message": "Ordered a navy blue kurta and received a bright green one. Not what is shown in the picture at all.",
+        "hand_label": "Negative",
+        "vader": "Positive",
+        "score": 0.44
+      },
+      {
+        "ticket_id": "MY-0044",
+        "message": "We are a small office and want to order 40 chairs. Do you offer corporate pricing?",
+        "hand_label": "Neutral",
+        "vader": "Positive",
+        "score": 0.077
+      },
+      {
+        "ticket_id": "MY-0006",
+        "message": "It's my daughter's birthday on Friday and the cake stand I ordered 9 days back has not even been shipped yet. Please do something.",
+        "hand_label": "Negative",
+        "vader": "Positive",
+        "score": 0.318
+      },
+      {
+        "ticket_id": "MY-0025",
+        "message": "I'm not able to log in, it says incorrect password but I just reset it 10 minutes ago.",
+        "hand_label": "Negative",
+        "vader": "Neutral",
+        "score": 0.0
+      },
+      {
+        "ticket_id": "MY-0015",
+        "message": "refund came only 600 but i paid 899. where is the rest??",
+        "hand_label": "Negative",
+        "vader": "Neutral",
+        "score": 0.0
+      },
+      {
+        "ticket_id": "MY-0001",
+        "message": "Ordered a mixer grinder on the 18th, website still says 'out for delivery' since Saturday. Nobody has come. When will it actually reach?",
+        "hand_label": "Negative",
+        "vader": "Neutral",
+        "score": 0.026
+      },
+      {
+        "ticket_id": "MY-0029",
+        "message": "I accidentally created two accounts with different emails. Can you merge my order history into one?",
+        "hand_label": "Neutral",
+        "vader": "Negative",
+        "score": -0.103
+      },
+      {
+        "ticket_id": "MY-0040",
+        "message": "Paid for Family plan but my wife still can't see the member discounts on her account.",
+        "hand_label": "Negative",
+        "vader": "Neutral",
+        "score": 0.0
+      },
+      {
+        "ticket_id": "MY-0042",
+        "message": "Want to move from monthly to yearly billing on my membership. Will I get the discount?",
+        "hand_label": "Neutral",
+        "vader": "Positive",
+        "score": 0.077
+      },
+      {
+        "ticket_id": "MY-0030",
+        "message": "Signed up yesterday but the verification mail never came, checked spam folder also.",
+        "hand_label": "Negative",
+        "vader": "Positive",
+        "score": 0.395
+      },
+      {
+        "ticket_id": "MY-0004",
+        "message": "Your delivery person asked me for extra 50 rupees to hand over the package. Is this allowed??",
+        "hand_label": "Negative",
+        "vader": "Positive",
+        "score": 0.551
+      },
+      {
+        "ticket_id": "MY-0009",
+        "message": "why is there a convenience fee of 49 on my bill? it was not shown when I placed the order",
+        "hand_label": "Negative",
+        "vader": "Neutral",
+        "score": 0.0
+      },
+      {
+        "ticket_id": "MY-0027",
+        "message": "how do I change the mobile number linked to my account, old number is not active",
+        "hand_label": "Neutral",
+        "vader": "Negative",
+        "score": -0.168
+      },
+      {
+        "ticket_id": "MY-0035",
+        "message": "Your size chart says L is 40 inches but the shirt I received is clearly much smaller. Very misleading.",
+        "hand_label": "Negative",
+        "vader": "Positive",
+        "score": 0.233
+      },
+      {
+        "ticket_id": "MY-0047",
+        "message": "Suggestion: please add a dark mode to the app, it's hard to use at night.",
+        "hand_label": "Neutral",
+        "vader": "Positive",
+        "score": 0.226
+      },
+      {
+        "ticket_id": "MY-0021",
+        "message": "search not working.. typing anything gives zero results",
+        "hand_label": "Negative",
+        "vader": "Neutral",
+        "score": 0.0
+      },
+      {
+        "ticket_id": "MY-0033",
+        "message": "the headphones left side not working from day one",
+        "hand_label": "Negative",
+        "vader": "Neutral",
+        "score": 0.0
+      },
+      {
+        "ticket_id": "MY-0019",
+        "message": "Every time I open my cart the app just closes. Using Samsung phone, app updated yesterday. Reinstalled twice, same thing.",
+        "hand_label": "Negative",
+        "vader": "Neutral",
+        "score": 0.0
+      },
+      {
+        "ticket_id": "MY-0014",
+        "message": "Bought a dress for a wedding, it doesn't fit at all. Can I still return it? Bought it 12 days ago.",
+        "hand_label": "Neutral",
+        "vader": "Negative",
+        "score": -0.276
+      }
+    ]
+  },
+  "note": "One annotator, 48 tickets, only one positive example: a rough indication, not a benchmark."
+}

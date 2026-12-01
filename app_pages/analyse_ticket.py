@@ -3,11 +3,12 @@ import streamlit as st
 from supportiq import config
 from supportiq.models.classifier import ModelUnavailableError, load_metrics, predict
 from supportiq.nlp.preprocessing import extract_info, preprocess
+from supportiq.sentiment import vader
 from supportiq.ui import components as ui
 
 ui.page_header("Analyse Ticket",
-               "Paste a customer message to see how SupportIQ reads it and which kind of problem "
-               "it is about.")
+               "Paste a customer message to see how SupportIQ reads it, what kind of problem it is "
+               "about and how the customer feels.")
 
 SAMPLES = {
     "Delayed paid order": "I paid for my order three days ago, but I still haven't received "
@@ -53,10 +54,15 @@ if analysed is not None:
     except ModelUnavailableError as exc:
         st.error(f"Category prediction is unavailable: {exc}")
 
+    st.subheader("3. Customer sentiment")
+    try:
+        ui.sentiment_view(vader.analyse(analysed))
+    except vader.SentimentUnavailableError as exc:
+        ui.sentiment_view(None, unavailable_message=str(exc))
+
     st.subheader("Still to come")
-    st.info("Sentiment (Phase 6), priority (Phase 7) and a suggested reply (Phase 8) will "
-            "appear here as they are built. Nothing is shown for them yet, rather than "
-            "showing made-up results.")
+    st.info("Priority (Phase 7) and a suggested reply (Phase 8) will appear here as they are "
+            "built. Nothing is shown for them yet, rather than showing made-up results.")
 else:
     st.caption("Results appear here after you click **Analyse**. Messages typed here are not "
                "saved — use *Submit Ticket* to save a ticket.")

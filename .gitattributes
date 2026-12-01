@@ -1,0 +1,7 @@
+# Keep line endings consistent (LF) on every operating system.
+* text=auto eol=lf
+# Binary files: never touch line endings.
+*.joblib binary
+*.zip binary
+*.png binary
+*.db binary

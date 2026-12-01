@@ -182,3 +182,51 @@ def category_view(pred, metrics: dict | None = None) -> None:
             msg += (f"; on {h['n']} hand-written, more realistic tickets it was right "
                     f"{h['accuracy']:.0%} of the time")
         st.caption(msg + ". Expect lower accuracy on real customer messages.")
+
+
+SENTIMENT_TEXT = {
+    "Negative": ("The customer sounds unhappy, or is describing something that went wrong.",
+                 "Acknowledge the problem first, then explain what will happen next. A negative "
+                 "tone on its own does not make a ticket urgent."),
+    "Neutral": ("No strong feeling either way — usually a question or a request.",
+                "Answer the question clearly. A calm message can still describe a serious "
+                "problem, so read it in full."),
+    "Positive": ("The customer sounds pleased — for example thanking the team.",
+                 "Thank them, and pass any praise on to the team mentioned."),
+}
+
+
+def sentiment_view(result, unavailable_message: str | None = None) -> None:
+    """Show a rule-based sentiment result with its reasons."""
+    st.markdown(badge("rule") + " VADER word list and rules — not machine learning",
+                unsafe_allow_html=True)
+    if unavailable_message:
+        st.warning(unavailable_message)
+        return
+    if result.is_empty:
+        st.warning("There are no words to judge the tone of this message.")
+        return
+    c1, c2 = st.columns([2, 1])
+    c1.metric("Sentiment", result.label)
+    c2.metric("Score (−1 to +1)", f"{result.compound:+.2f}",
+              help="VADER's 'compound' score. Above +0.05 is positive, below −0.05 is negative.")
+    meaning, next_step = SENTIMENT_TEXT[result.label]
+    why = []
+    if result.drivers:
+        parts = []
+        for word, score, negated in result.drivers[:6]:
+            effect = "positive" if score > 0 else "negative"
+            if negated:
+                effect = f"{effect}, but after a 'not'-type word, so its effect is reversed"
+            parts.append(f"*{escape_md(word)}* ({effect})")
+        why.append("Words with a known tone: " + "; ".join(parts) + ".")
+    else:
+        why.append("None of the words are in VADER's word list, so the message reads as "
+                   "neutral.")
+    why.append("VADER also counts exclamation marks, CAPITALS and words like 'very'.")
+    if result.domain_words_used:
+        why.append("Includes SupportIQ's support-specific words: "
+                   + ", ".join(f"*{escape_md(w)}*" for w in result.domain_words_used) + ".")
+    explain(meaning, why, next_step)
+    st.caption("Tone detection is approximate: it can miss sarcasm, and polite complaints can "
+               "read as neutral or even positive.")

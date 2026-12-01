@@ -106,3 +106,13 @@ def test_about_page_shows_measured_metrics():
     at = AppTest.from_file(app_file("app_pages/about.py"), default_timeout=TIMEOUT).run()
     no_exceptions(at)
     assert any(m.label.startswith("Test accuracy") for m in at.metric)
+
+
+def test_analyse_page_shows_sentiment():
+    pytest.importorskip("vaderSentiment")
+    at = AppTest.from_file(app_file("app_pages/analyse_ticket.py"), default_timeout=TIMEOUT).run()
+    at.text_area(key="an_text").input("Thank you so much, the team was really helpful!")
+    at.button(key="an_go").click().run()
+    no_exceptions(at)
+    labels = {m.label: m.value for m in at.metric}
+    assert labels.get("Sentiment") == "Positive"

@@ -22,7 +22,7 @@ st.table({
               "4 Text preprocessing", "5 Category model", "6 Sentiment", "7 Priority",
               "8 AI replies", "9 Dashboard & reports", "10 UI polish", "11 Testing",
               "12 Docs & deployment"],
-    "Status": ["Done", "Done", "Done", "Done", "Done", "Planned", "Planned", "Planned",
+    "Status": ["Done", "Done", "Done", "Done", "Done", "Done", "Planned", "Planned",
                "Planned", "Planned", "Planned", "Planned"],
 })
 
@@ -41,10 +41,42 @@ st.header("Technical insights")
 st.caption("For readers who want the details behind the category model. Every number here "
            "is read from artifacts/category_metrics.json, written when the model was trained.")
 
+import json  # noqa: E402
+
+from supportiq import config  # noqa: E402
+
+
+def _sentiment_section() -> None:
+    st.subheader("Sentiment (rule-based)")
+    path = config.ARTIFACTS_DIR / "sentiment_eval.json"
+    st.markdown("Sentiment uses **VADER**, a published word list (about 7,500 words with "
+                "hand-assigned scores) plus rules for negation, CAPITALS and '!!!'. It was not "
+                "trained on support tickets and is not machine learning. SupportIQ adds "
+                "a few support-specific words it lacks, such as *delayed*, *crashes* and "
+                "*defective*, without changing any of VADER's own scores.")
+    try:
+        report = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        st.info("No sentiment check has been run yet. Run "
+                "`python scripts/evaluate_sentiment.py` to compare VADER with hand labels.")
+        return
+    w, v = report["with_domain_words"], report["vader_only"]
+    s1, s2 = st.columns(2)
+    s1.metric("Agreement with hand labels (app setting)", f"{w['agreement']:.0%}")
+    s2.metric("VADER alone", f"{v['agreement']:.0%}")
+    st.caption(f"{w['n']} hand-written tickets labelled by one person: "
+               f"{report['label_distribution']}. With so few tickets, and only one positive "
+               "example, treat this as a rough indication.")
+    st.dataframe([{"Hand label": k, "Tickets": x["tickets"],
+                   "Agreement": "n/a" if x["agreement"] is None else f"{x['agreement']:.0%}"}
+                  for k, x in w["per_class"].items()], hide_index=True)
+
+
 m = load_metrics()
 if not m:
     st.info("No model metrics found yet. Train the model with "
             "`python scripts/train_model.py`.")
+    _sentiment_section()
     st.stop()
 
 d, t, h = m["data"], m["test"], m.get("handwritten_check")
@@ -131,3 +163,6 @@ with tab_method:
                          f"{hc['accuracy_when_uncertain']:.0%} when uncertain. Some wrong "
                          "answers still had high confidence.")
         st.markdown("  \n".join(lines))
+
+st.divider()
+_sentiment_section()
