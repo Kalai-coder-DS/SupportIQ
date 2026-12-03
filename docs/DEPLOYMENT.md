@@ -19,7 +19,7 @@ Streamlit Community Cloud runs Streamlit apps straight from a GitHub repository.
 
 1. Sign in at **share.streamlit.io** with your GitHub account.
 2. Click **Create app** / **New app** and choose:
-   - Repository: `Kalai-coder-DS/SupportIQ-AI-Powered-Customer-Support-Ticket-Intelligence-Platform`
+   - Repository: `Kalai-coder-DS/SupportIQ`
    - Branch: `main`
    - Main file path: `app.py`
 3. Click **Advanced settings**:

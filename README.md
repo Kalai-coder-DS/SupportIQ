@@ -134,8 +134,8 @@ The virtual environment needs a few hundred MB of disk space.
 **Windows (PowerShell)**
 
 ```powershell
-git clone https://github.com/Kalai-coder-DS/SupportIQ-AI-Powered-Customer-Support-Ticket-Intelligence-Platform.git
-cd SupportIQ-AI-Powered-Customer-Support-Ticket-Intelligence-Platform
+git clone https://github.com/Kalai-coder-DS/SupportIQ.git
+cd SupportIQ
 py -3.12 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
@@ -147,8 +147,8 @@ If activation says "running scripts is disabled", run
 **macOS / Linux**
 
 ```bash
-git clone https://github.com/Kalai-coder-DS/SupportIQ-AI-Powered-Customer-Support-Ticket-Intelligence-Platform.git
-cd SupportIQ-AI-Powered-Customer-Support-Ticket-Intelligence-Platform
+git clone https://github.com/Kalai-coder-DS/SupportIQ.git
+cd SupportIQ
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 ```
