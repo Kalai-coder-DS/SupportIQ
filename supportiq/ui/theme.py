@@ -12,7 +12,8 @@ COLORS = {
     "coral": "#F28C75",
     "amber": "#E7B95C",
     "text": "#30383A",
-    "muted": "#778184",
+    "muted": "#5F6A6D",        # darkened from #778184 for 5.2:1 contrast on the background
+    "teal_text": "#0B7A7C",    # teal for text/controls (5.1:1 with white)
     "border": "#E3EAEA",
 }
 
@@ -29,7 +30,13 @@ section[data-testid="stSidebar"] {{ background-color: {COLORS['sidebar']}; }}
 }}
 .siq-card h4 {{ margin: 0 0 6px 0; font-size: 1.02rem; color: {COLORS['text']}; }}
 .siq-card p {{ margin: 0; color: {COLORS['muted']}; font-size: 0.93rem; line-height: 1.45; }}
-.siq-muted {{ color: {COLORS['muted']}; font-size: 0.92rem; }}
+.siq-muted {{ color: {COLORS['muted']}; font-size: 0.95rem; }}
+[data-testid="stCaptionContainer"], [data-testid="stCaptionContainer"] p {{ color: {COLORS['muted']}; }}
+.siq-step-row {{ display: flex; gap: 10px; flex-wrap: wrap; margin: 4px 0 12px; }}
+.siq-pill {{ border: 1px solid {COLORS['border']}; background: {COLORS['card']}; border-radius: 999px;
+  padding: 4px 12px; font-size: 0.88rem; color: {COLORS['text']}; }}
+.siq-pill.done {{ border-color: #BFE3E3; background: #E3F3F3; color: #0B6668; }}
+.siq-pill.now {{ border-color: {COLORS['teal_text']}; font-weight: 600; }}
 
 .siq-badge {{
   display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 0.78rem;

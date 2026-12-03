@@ -23,7 +23,9 @@ single_tab, upload_tab = st.tabs(["Single ticket", "Upload CSV"])
 with single_tab:
     last = st.session_state.pop("last_submit", None)
     if last:
-        st.success(f"Ticket **{last['ticket_id']}** was saved.")
+        st.success(f"Ticket **{last['ticket_id']}** was saved to My tickets.")
+        ui.page_link("app_pages/ticket_management.py", "Open it in Ticket Management",
+                     ":material/inbox:")
         for w in last["warnings"]:
             st.warning(w)
 

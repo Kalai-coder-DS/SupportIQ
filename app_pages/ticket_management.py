@@ -22,10 +22,12 @@ if ws == "demo":
 total = repo.count_tickets(ws)
 if total == 0:
     if ws == "demo":
-        st.info("The demo workspace is empty. Click **Load demo data** in the sidebar.")
+        ui.empty_state("The demo workspace is empty",
+                       "Click Load demo data in the sidebar to add 3,000 synthetic tickets.")
     else:
-        st.info("You haven't added any tickets yet. Go to **Submit Ticket** to type one in or "
-                "upload a CSV — or switch to *Demo data* in the sidebar to explore.")
+        ui.empty_state("No tickets yet",
+                       "Go to Submit Ticket to type one in or upload a CSV — or choose Demo "
+                       "data in the sidebar to explore with made-up tickets.")
     st.stop()
 
 ui.flash()
@@ -59,7 +61,7 @@ st.markdown(f"**{matched:,}** of {total:,} tickets match"
             + (f" — showing the newest {LIMIT}." if matched > LIMIT else "."))
 
 if results.empty:
-    st.info("No tickets match these filters. Try clearing the search or removing a filter.")
+    ui.empty_state("No tickets match", "Try clearing the search or removing a filter.")
     st.stop()
 
 display = results[["ticket_id", "created_at", "status", "channel", "customer_id",
@@ -94,26 +96,41 @@ with left:
                 + (" — " + ui.escape_md(ticket["subject"]) if ticket["subject"] else ""))
     ui.show_message("Customer message (original, unchanged)", ticket["message"],
                     key=f"msg_{ticket['ticket_id']}")
-    info = {
-        "Customer": ticket["customer_id"] or "Not provided",
-        "Channel": ticket["channel"] or "Not provided",
-        "Department": ticket["department"] or "Not provided",
-        "Created": ticket["created_at"] or "Not provided",
-        "Resolved": ticket["resolved_at"] or "—",
-        "Known category (from the data)": ticket["category_label"] or "Not provided",
-        "Added via": {"form": "Submit form", "upload": "CSV upload",
-                      "sample": "Synthetic demo data"}[ticket["source"]],
-    }
-    st.table({"Field": list(info), "Value": list(info.values())})
-    if st.toggle("Show how the system reads this message", key="tm_show_nlp"):
-        ui.preprocessing_view(preprocess(ticket["message"]), extract_info(ticket["message"]),
-                              key_prefix=f"tm_{ticket['ticket_id']}")
-    with st.container(border=True):
-        st.markdown("**Analysis**")
-        try:
-            pred = predict(ticket["message"])
-        except ModelUnavailableError as exc:
-            st.error(f"Category prediction is unavailable: {exc}")
+    msg = ticket["message"]
+    try:
+        pred, pred_error = predict(msg), None
+    except ModelUnavailableError as exc:
+        pred, pred_error = None, str(exc)
+    try:
+        tone_result, tone_error = vader.analyse(msg), None
+    except vader.SentimentUnavailableError as exc:
+        tone_result, tone_error = None, str(exc)
+    prio = score_priority(msg, tone_result.compound if tone_result else None)
+
+    g1, g2, g3 = st.columns(3)
+    g1.metric("Priority", prio.level or "—")
+    g2.metric("Category", pred.label if pred and pred.label else "—")
+    g3.metric("Tone of wording", tone_result.label if tone_result and tone_result.label else "—")
+
+    t_details, t_analysis, t_reply, t_text = st.tabs(
+        ["Details", "Analysis", "Suggested reply", "How the text was read"])
+    with t_details:
+        info = {
+            "Customer": ticket["customer_id"] or "Not provided",
+            "Channel": ticket["channel"] or "Not provided",
+            "Department": ticket["department"] or "Not provided",
+            "Created": ticket["created_at"] or "Not provided",
+            "Resolved": ticket["resolved_at"] or "—",
+            "Known category (from the data)": ticket["category_label"] or "Not provided",
+            "Added via": {"form": "Submit form", "upload": "CSV upload",
+                          "sample": "Synthetic demo data"}[ticket["source"]],
+        }
+        st.table({"Field": list(info), "Value": list(info.values())})
+    with t_analysis:
+        ui.priority_view(prio)
+        st.divider()
+        if pred_error:
+            st.error(f"Category prediction is unavailable: {pred_error}")
         else:
             ui.category_view(pred)
             known = ticket["category_label"]
@@ -124,37 +141,28 @@ with left:
                     st.info(f"The known category in the data is **{ui.escape_md(known)}**, so "
                             "the model got this one wrong.")
         st.divider()
-        tone = None
-        try:
-            tone_result = vader.analyse(ticket["message"])
-            tone = tone_result.compound
+        if tone_error:
+            ui.sentiment_view(None, unavailable_message=tone_error)
+        else:
             ui.sentiment_view(tone_result)
-        except vader.SentimentUnavailableError as exc:
-            ui.sentiment_view(None, unavailable_message=str(exc))
-        st.divider()
-        prio = score_priority(ticket["message"], tone)
-        ui.priority_view(prio)
-
-    with st.container(border=True):
-        st.markdown("**Suggested reply**")
-
+    with t_reply:
         def _save_draft(text, _tid=ticket["ticket_id"]):
             try:
-                repo.add_note(ws, _tid, "Draft reply (not sent):\n" + text, author="SupportIQ draft")
+                repo.add_note(ws, _tid, "Draft reply (not sent):\n" + text,
+                              author="SupportIQ draft")
             except ValueError as exc:
                 st.error(str(exc))
             else:
                 st.session_state["flash"] = "Draft saved as an internal note."
                 st.rerun()
 
-        try:
-            _cat = predict(ticket["message"]).label
-        except ModelUnavailableError:
-            _cat = None
-        ui.suggested_reply_section(ticket["message"], _cat, prio.level,
-                                   tone_result.label if tone is not None else None,
+        ui.suggested_reply_section(msg, pred.label if pred else None, prio.level,
+                                   tone_result.label if tone_result else None,
                                    key_prefix=f"tm_{ticket['ticket_id']}",
                                    on_save_note=_save_draft)
+    with t_text:
+        ui.preprocessing_view(preprocess(msg), extract_info(msg),
+                              key_prefix=f"tm_{ticket['ticket_id']}")
 
 with right:
     with st.container(border=True):

@@ -264,7 +264,46 @@ class TestCharts:
         colours = list(C.priority_bar(pr).data[0].marker.color)
         assert colours == [C.PRIORITY_COLORS["High"], C.PRIORITY_COLORS["Low"]]
 
+    def test_bar_labels_have_room_and_partial_weeks_are_hollow(self, demo):
+        from supportiq.analytics import charts as C
+        cat = M.category_counts(demo)
+        fig = C.category_bar(cat)
+        assert fig.layout.xaxis.range[1] > cat["tickets"].max() * 1.1
+        vol, unit, _ = M.volume_over_time(demo)
+        colours = list(C.volume_line(vol, unit).data[0].marker.color)
+        assert colours[-1] == "#FFFFFF" and colours[0] == C.SERIES
+
     def test_stacked_chart_has_one_series_per_level(self, demo):
         from supportiq.analytics import charts as C
         fig = C.category_priority_stacked(M.category_priority(demo))
         assert [t.name for t in fig.data] == LEVELS and fig.layout.showlegend
+        assert fig.layout.legend.traceorder == "normal"
+
+
+# ------------------------------------------------------------ incomplete weeks
+def test_incomplete_last_week_flagged_and_left_out_of_summary():
+    days = pd.date_range("2026-06-01", "2026-08-31", freq="D")
+    df = frame([{"ticket_id": str(i), "created_at": d} for i, d in enumerate(days)])
+    df = pd.concat([df, frame([{"ticket_id": "late", "created_at": "2026-09-01"}])])
+    vol, unit, _ = M.volume_over_time(df)
+    assert unit == "week"
+    assert vol["is_partial"].iloc[-1] and not vol["is_partial"].iloc[1:-1].any()
+    text = M.summary_volume(vol, unit)
+    assert "average of 7 per full week" in text and "incomplete" in text
+
+
+def test_incomplete_first_week_flagged():
+    days = pd.date_range("2026-06-03", "2026-09-06", freq="D")  # starts on a Wednesday
+    vol, unit, _ = M.volume_over_time(frame([{"ticket_id": str(i), "created_at": d}
+                                             for i, d in enumerate(days)]))
+    assert vol["is_partial"].iloc[0] and not vol["is_partial"].iloc[-1]
+
+
+def test_daily_view_has_no_partial_periods(small):
+    vol, unit, _ = M.volume_over_time(small)
+    assert unit == "day" and not vol["is_partial"].any()
+
+
+def test_demo_data_last_week_is_incomplete(demo):
+    vol, unit, _ = M.volume_over_time(demo)
+    assert vol["is_partial"].sum() == 1 and vol["is_partial"].iloc[-1]

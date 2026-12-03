@@ -1,6 +1,7 @@
 [theme]
 base = "light"
-primaryColor = "#0F8B8D"
+# #0B7A7C: brand teal darkened slightly so white button text meets WCAG AA (5.1:1)
+primaryColor = "#0B7A7C"
 backgroundColor = "#F4F7F7"
 secondaryBackgroundColor = "#EAF1F0"
 textColor = "#30383A"

@@ -91,7 +91,7 @@ def test_management_lists_demo_tickets():
     no_exceptions(at)
     assert any("3,000" in m.value for m in at.markdown)
     at.text_input(key="tm_search").input("zzzz-no-such-ticket").run()
-    assert any("No tickets match" in i.value for i in at.info)
+    assert any("No tickets match" in i.value for i in at.markdown)
 
 
 def test_analyse_page_shows_category_prediction():
@@ -161,3 +161,20 @@ def test_reports_export_passes_consistency_check():
     at.run()
     no_exceptions(at)
     assert any(s.value.startswith("Checked:") for s in at.success)
+
+
+def test_analyse_page_shows_at_a_glance_summary():
+    at = AppTest.from_file(app_file("app_pages/analyse_ticket.py"), default_timeout=TIMEOUT).run()
+    at.button(key="sample_Double charge").click().run()
+    at.button(key="an_go").click().run()
+    no_exceptions(at)
+    labels = [m.label for m in at.metric]
+    assert {"Priority", "Category", "Tone of wording"} <= set(labels)
+    assert len(at.tabs) >= 5
+
+
+def test_about_page_has_overview_and_technical_tabs():
+    at = AppTest.from_file(app_file("app_pages/about.py"), default_timeout=TIMEOUT).run()
+    no_exceptions(at)
+    assert [t.label for t in at.tabs][:5] == ["Overview", "Category model", "Tone of wording",
+                                              "Priority rules", "AI replies"]

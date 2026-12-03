@@ -12,8 +12,9 @@ if ws == "demo":
                 "customers.", unsafe_allow_html=True)
 
 if get_repo().count_tickets(ws) == 0:
-    st.info("There are no tickets to analyse yet. Add tickets on **Submit Ticket**, or choose "
-            "*Demo data* in the sidebar and click *Load demo data*.")
+    ui.empty_state("Nothing to show yet",
+                   "Add tickets on Submit Ticket, or choose Demo data in the sidebar and click "
+                   "Load demo data to explore the dashboard.")
     st.stop()
 
 try:
@@ -35,7 +36,7 @@ st.markdown(f"Showing **{len(df):,}** of {len(result.df):,} tickets · filters: 
 if undated:
     st.caption(f"{undated:,} ticket(s) without a date are hidden while a date range is set.")
 if df.empty:
-    st.info("No tickets match these filters. Remove a filter to see results.")
+    ui.empty_state("No tickets match these filters", "Remove a filter to see results.")
     st.stop()
 
 
@@ -92,6 +93,10 @@ with right:
     st.markdown(ui.badge("rule") + " Counts of tone of wording", unsafe_allow_html=True)
     show(lambda d: charts.tone_bar(d), tn, share_table(tn, "Tone"), "tone")
     st.markdown(M.summary_tone(tn, len(df)))
+    if ws == "demo":
+        st.caption("On the demo data, many messages start with polite phrases such as \"Hi, "
+                   "hope you're doing well\", which VADER reads as positive even when the "
+                   "message reports a problem.")
 
 # ---------------------------------------------------------------- over time
 st.subheader("How is ticket volume changing?")
@@ -100,8 +105,10 @@ if vol.empty:
     st.info("No ticket dates are available, so volume over time can't be shown.")
 else:
     show(lambda d: charts.volume_line(d, unit), vol,
-         vol.assign(period=vol["period"].dt.strftime("%d %b %Y")).rename(
-             columns={"period": f"{unit.title()} starting", "tickets": "Tickets"}), "vol")
+         vol.assign(period=vol["period"].dt.strftime("%d %b %Y"),
+                    is_partial=vol["is_partial"].map({True: "Incomplete", False: ""})).rename(
+             columns={"period": f"{unit.title()} starting", "tickets": "Tickets",
+                      "is_partial": "Note"}), "vol")
     st.markdown(M.summary_volume(vol, unit))
     if missing:
         st.caption(f"{missing:,} ticket(s) without a date are not included in this chart.")
@@ -137,13 +144,17 @@ dept = M.department_table(df)
 if dept is not None:
     st.subheader("How are the teams doing?")
     st.markdown(ui.badge("stat") + " Per department", unsafe_allow_html=True)
-    show_dept = dept.assign(
-        high_or_critical_share=dept["high_or_critical_share"].map("{:.0%}".format),
-        median_resolution_hours=dept["median_resolution_hours"].map(
-            lambda h: M.format_hours(h) if h == h and h is not None else "Not available"))
-    st.dataframe(show_dept.rename(columns={
-        "department": "Department", "tickets": "Tickets", "high_or_critical_share": "High/Critical",
-        "open": "Open", "median_resolution_hours": "Median resolution",
-        "resolved_with_dates": "Resolved (with dates)"}), hide_index=True)
+    st.dataframe(
+        dept.rename(columns={
+            "department": "Department", "tickets": "Tickets",
+            "high_or_critical_share": "High/Critical", "open": "Open",
+            "median_resolution_hours": "Median resolution (hours)",
+            "resolved_with_dates": "Resolved (with dates)"}),
+        hide_index=True,
+        column_config={
+            "High/Critical": st.column_config.NumberColumn(format="percent"),
+            "Median resolution (hours)": st.column_config.NumberColumn(format="%.1f")})
+    st.caption("Click a column heading to sort. Every resolution time is in hours so rows can "
+               "be compared directly.")
     st.caption("Department is copied from the data (who the ticket was routed to). Resolution "
                "time uses only resolved tickets with both dates.")

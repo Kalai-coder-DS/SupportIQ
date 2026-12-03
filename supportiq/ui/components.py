@@ -399,3 +399,41 @@ def ticket_filters(df, key_prefix: str):
             parts.append(f"{name}: {', '.join(vals)}")
     undated = int(df["created_at"].isna().sum()) if d_from else 0
     return out, ("; ".join(parts) or "none"), undated
+
+
+def steps(labels: list[str], done: int = 0, current: int | None = None) -> None:
+    """A row of numbered step pills. ``done`` steps get a tick; ``current`` is highlighted."""
+    parts = []
+    for i, label in enumerate(labels):
+        cls = "done" if i < done else ("now" if i == current else "")
+        mark = "✓" if i < done else str(i + 1)
+        parts.append(f'<span class="siq-pill {cls}">{mark} · {html.escape(label)}</span>')
+    st.markdown(f'<div class="siq-step-row">{"".join(parts)}</div>', unsafe_allow_html=True)
+
+
+def empty_state(title: str, body: str) -> None:
+    """Friendly message for a page or section with nothing to show yet."""
+    st.markdown(f'<div class="siq-card"><h4>{html.escape(title)}</h4>'
+                f'<p>{html.escape(body)}</p></div>', unsafe_allow_html=True)
+
+
+def badge_legend() -> None:
+    """Explain the source badges used on every result."""
+    rows = [("ml", "Learned from labelled example tickets and measured on held-out data."),
+            ("rule", "Fixed, readable rules — you can see exactly why."),
+            ("stat", "Counts and averages calculated from your tickets."),
+            ("ai", "A draft written by an AI service for a person to check and edit."),
+            ("template", "A fixed reply template used when AI is off."),
+            ("synthetic", "Made-up data used only for demonstration.")]
+    for kind, text in rows:
+        st.markdown(f"{badge(kind)} {html.escape(text)}", unsafe_allow_html=True)
+
+
+def page_link(page: str, label: str, icon: str | None = None, container=None) -> None:
+    """st.page_link that never breaks the page (falls back to plain text if the page
+    isn't registered, e.g. when a page is run on its own in tests)."""
+    target = container or st
+    try:
+        target.page_link(page, label=label, icon=icon)
+    except Exception:  # StreamlitAPIException / page-not-found, depending on version
+        target.markdown(f"→ **{escape_md(label)}** (use the menu on the left)")

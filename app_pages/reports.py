@@ -10,8 +10,8 @@ ws = current_workspace()
 ui.page_header("Reports", f"Download analysed tickets and a summary report for "
                           f"{WORKSPACE_LABELS[ws]}.")
 if get_repo().count_tickets(ws) == 0:
-    st.info("There are no tickets to report on yet. Add tickets on **Submit Ticket**, or load "
-            "the demo data from the sidebar.")
+    ui.empty_state("Nothing to report yet",
+                   "Add tickets on Submit Ticket, or load the demo data from the sidebar.")
     st.stop()
 
 with st.spinner("Analysing tickets…"):
@@ -21,7 +21,7 @@ st.markdown(f"**{len(df):,}** ticket(s) selected · filters: {filters_text}")
 if undated:
     st.caption(f"{undated:,} ticket(s) without a date are excluded by the date range.")
 if df.empty:
-    st.info("No tickets match these filters.")
+    ui.empty_state("No tickets match these filters", "Remove a filter to see results.")
     st.stop()
 
 stamp = pd.Timestamp.now().strftime("%Y-%m-%d %H:%M")

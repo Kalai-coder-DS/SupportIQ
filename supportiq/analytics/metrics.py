@@ -149,15 +149,29 @@ def category_priority(df: pd.DataFrame) -> pd.DataFrame:
 
 # ------------------------------------------------------------------ over time
 def volume_over_time(df: pd.DataFrame) -> tuple[pd.DataFrame, str, int]:
-    """Ticket counts per day or week. Returns (frame, 'day'|'week', tickets without a date)."""
+    """Ticket counts per day or week, flagging incomplete first/last periods.
+
+    Returns (frame with period, tickets, is_partial; 'day'|'week'; tickets without a date).
+    A week is partial when the data starts after its first day or ends before its last day,
+    so a low count there is not mistaken for a real drop.
+    """
     dated = df.dropna(subset=["created_at"])
     missing = len(df) - len(dated)
     if dated.empty:
-        return pd.DataFrame(columns=["period", "tickets"]), "day", missing
-    span = (dated["created_at"].max() - dated["created_at"].min()).days
+        return pd.DataFrame(columns=["period", "tickets", "is_partial"]), "day", missing
+    first, last = dated["created_at"].min(), dated["created_at"].max()
+    span = (last - first).days
     freq, unit = ("W-MON", "week") if span > 62 else ("D", "day")
     s = dated.set_index("created_at").resample(freq, label="left", closed="left").size()
-    return pd.DataFrame({"period": s.index, "tickets": s.values.astype(int)}), unit, missing
+    out = pd.DataFrame({"period": s.index, "tickets": s.values.astype(int)})
+    if unit == "day":
+        out["is_partial"] = False  # each day is counted whole
+    else:
+        first_day = first.normalize()
+        end_of_data = last.normalize() + pd.Timedelta(days=1)  # midnight after the last day
+        out["is_partial"] = (out["period"] < first_day) | \
+                            (out["period"] + pd.Timedelta(days=7) > end_of_data)
+    return out, unit, missing
 
 
 # ---------------------------------------------------------------- top phrases
@@ -260,8 +274,15 @@ def summary_tone(tn: pd.DataFrame, total: int) -> str:
 def summary_volume(vol: pd.DataFrame, unit: str) -> str:
     if vol.empty:
         return "No ticket dates are available, so volume over time can't be shown."
-    peak = vol.loc[vol["tickets"].idxmax()]
+    full = vol[~vol["is_partial"]] if "is_partial" in vol else vol
+    if full.empty:
+        return f"The data covers less than one full {unit}, so trends can't be compared yet."
+    peak = full.loc[full["tickets"].idxmax()]
     label = peak["period"].strftime("%d %b %Y")
-    avg = vol["tickets"].mean()
-    return (f"The busiest {unit} was the {unit} of {label} with {int(peak['tickets']):,} tickets, "
-            f"against an average of {avg:.0f} per {unit}.")
+    text = (f"The busiest {unit} was the {unit} of {label} with {int(peak['tickets']):,} "
+            f"tickets, against an average of {full['tickets'].mean():.0f} per full {unit}.")
+    partial = len(vol) - len(full)
+    if partial:
+        text += (f" {partial} incomplete {unit}(s) at the start or end of the data are shown "
+                 "as hollow points and left out of these figures.")
+    return text
