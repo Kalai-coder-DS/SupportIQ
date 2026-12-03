@@ -156,6 +156,15 @@ class TicketRepository:
                 "SELECT COUNT(*) FROM tickets WHERE workspace = ? AND ticket_id LIKE ? ESCAPE '\\'",
                 (workspace, prefix.replace("%", r"\%").replace("_", r"\_") + "%")).fetchone()[0]
 
+    def data_version(self, workspace: str) -> tuple:
+        """Changes whenever tickets in the workspace are added, edited or removed."""
+        _check_workspace(workspace)
+        with read_only(self.db_path) as conn:
+            row = conn.execute("SELECT COUNT(*), MAX(updated_at), MAX(id), "
+                               "(SELECT COUNT(*) FROM status_history) FROM tickets "
+                               "WHERE workspace = ?", (workspace,)).fetchone()
+        return tuple(row)
+
     def get_ticket(self, workspace: str, ticket_id: str) -> dict | None:
         _check_workspace(workspace)
         with read_only(self.db_path) as conn:

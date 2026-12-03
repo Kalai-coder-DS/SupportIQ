@@ -357,3 +357,45 @@ def suggested_reply_section(message: str, category: str | None, priority: str | 
     if on_save_note is not None and st.button("Save this draft as an internal note",
                                               key=f"{key_prefix}_save_note"):
         on_save_note(edited)
+
+
+def ticket_filters(df, key_prefix: str):
+    """One row of filters above the charts. Returns (filtered df, description, undated_excluded)."""
+    import datetime as dt
+
+    from supportiq.analytics import metrics as M
+    from supportiq.data.schema import STATUSES
+    from supportiq.priority.rules import LEVELS
+
+    dated = df["created_at"].dropna()
+    with st.container(border=True):
+        c1, c2, c3, c4, c5 = st.columns([1.4, 1.2, 1, 1, 1])
+        date_range = None
+        if not dated.empty:
+            lo, hi = dated.min().date(), dated.max().date()
+            date_range = c1.date_input("Ticket date", value=(lo, hi), min_value=lo,
+                                       max_value=max(hi, dt.date.today()), key=f"{key_prefix}_dates")
+        else:
+            c1.caption("No ticket dates in this data, so there is no date filter.")
+        cats = c2.multiselect("Predicted category", sorted(df["predicted_category"].dropna().unique()),
+                              key=f"{key_prefix}_cats")
+        pris = c3.multiselect("Priority", [p for p in LEVELS if p in set(df["priority"])],
+                              key=f"{key_prefix}_pris")
+        stats = c4.multiselect("Status", STATUSES + ["Not provided"], key=f"{key_prefix}_stats")
+        chans = c5.multiselect("Channel", sorted(df["channel"].dropna().unique()),
+                               key=f"{key_prefix}_chans")
+    d_from = d_to = None
+    if isinstance(date_range, (tuple, list)) and len(date_range) == 2:
+        d_from, d_to = date_range
+        if (d_from, d_to) == (dated.min().date(), dated.max().date()):
+            d_from = d_to = None  # full range selected: keep undated tickets too
+    out = M.filter_tickets(df, d_from, d_to, cats, pris, stats, chans)
+    parts = []
+    if d_from:
+        parts.append(f"dates {d_from:%d %b %Y}–{d_to:%d %b %Y}")
+    for name, vals in (("category", cats), ("priority", pris), ("status", stats),
+                       ("channel", chans)):
+        if vals:
+            parts.append(f"{name}: {', '.join(vals)}")
+    undated = int(df["created_at"].isna().sum()) if d_from else 0
+    return out, ("; ".join(parts) or "none"), undated

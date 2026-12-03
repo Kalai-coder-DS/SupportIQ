@@ -5,8 +5,8 @@ tickets. It reads each customer message, explains its results in plain English, 
 clear line between **model predictions**, **rule-based outputs**, **statistics** and
 **AI-generated suggestions**.
 
-> **Project status:** in active development — Phases 1–8 of 12 are complete.
-> The analytics dashboard and reports are planned and not yet built. Pages for those features say so instead of showing made-up
+> **Project status:** in active development — Phases 1–9 of 12 are complete.
+> Remaining: UI polish, final testing, and documentation/deployment. Pages for those features say so instead of showing made-up
 > results.
 
 ## What works today
@@ -21,13 +21,15 @@ clear line between **model predictions**, **rule-based outputs**, **statistics**
 | Category model | TF-IDF + linear models compared with cross-validation; honest test and real-world-style evaluation (see below) |
 | Tone of wording | Rule-based sentiment (VADER word list + a few support-specific words), with the words that drove each result |
 | Priority | Transparent points system (Low / Medium / High / Critical) that quotes the words behind every point; security and fraud reports are always Critical |
+| Analytics Dashboard | KPIs, predicted categories, priority, tone, volume over time, urgent categories, common phrases and team figures — with filters, a plain-English summary under every chart and a table view |
+| Reports | Analysed tickets as CSV (checked against the source before download), summary report (HTML / Markdown) and interactive chart export |
 | Suggested replies | Optional AI-drafted reply (Anthropic or OpenAI-compatible), with personal data masked and risky promises flagged; rule-based templates when AI is off. Never sent automatically |
 | Demo data | 3,000 **synthetic** tickets across 8 categories, generated with a fixed seed |
 
 ## Tech stack
 
-Python · pandas · NumPy · scikit-learn · Streamlit · SQLite · pytest
-(Plotly is added in a later phase.) Sentiment uses the VADER word list (`vaderSentiment`). Everything runs on a normal laptop
+Python · pandas · NumPy · scikit-learn · Streamlit · Plotly · SQLite · pytest
+Charts use Plotly. Sentiment uses the VADER word list (`vaderSentiment`). Everything runs on a normal laptop
 CPU — no GPU or large model downloads.
 
 ## Project structure
@@ -43,6 +45,7 @@ supportiq/
   sentiment/            Rule-based sentiment (VADER) with explanations
   priority/             Rule-based priority points system
   ai/                   Optional AI reply drafting, safeguards and templates
+  analytics/            Dashboard metrics, charts and report exports
   models/               Category model training, evaluation and prediction
   ui/                   Theme, shared components, app state
 scripts/                Build sample data, data quality report, train the category model
@@ -89,7 +92,8 @@ On macOS/Linux use `python3 -m venv .venv` and `source .venv/bin/activate`.
 2. **Add your own tickets:** *Submit Ticket* → type a ticket, or upload a CSV
    (`data/test_upload/realistic_test_tickets.csv` is a ready-made example).
 3. **Manage tickets:** *Ticket Management* → search, open a ticket, change its status, add notes.
-4. **See how a message is read:** *Analyse Ticket* → pick an example → *Analyse*.
+4. **Analyse a message:** *Analyse Ticket* → pick an example → *Analyse* (category, tone, priority, suggested reply).
+5. **See the big picture:** *Analytics Dashboard* (use the filters above the charts), then *Reports* to download the analysed tickets, a summary report or the charts.
 
 CSV uploads need only `ticket_id` and `message`; dates use `YYYY-MM-DD [HH:MM[:SS]]`.
 See `docs/data_dictionary.md` for every column and validation rule.
@@ -181,7 +185,7 @@ this is a consistency check, not proof the rules suit a real support team.
 | 6 | Sentiment analysis (rule-based, labelled as such) | ✅ Done |
 | 7 | Transparent priority and urgency scoring | ✅ Done |
 | 8 | Optional AI response suggestions with safe fallback | ✅ Done |
-| 9 | Analytics dashboard and reports | Planned |
+| 9 | Analytics dashboard and reports | ✅ Done |
 | 10 | UI/UX refinement | Planned |
 | 11 | Testing, debugging, performance | Planned |
 | 12 | Documentation and deployment | Planned |

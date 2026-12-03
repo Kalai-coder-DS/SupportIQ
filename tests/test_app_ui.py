@@ -138,3 +138,26 @@ def test_reply_template_when_ai_is_off():
     no_exceptions(at)
     draft = at.text_area(key="an_reply_text").value
     assert draft.startswith("Hello [Customer name],") and "[Agent name]" in draft
+
+
+def test_dashboard_with_demo_data():
+    from supportiq.data import ingestion
+    from supportiq.ui.state import get_repo
+    ingestion.load_demo_data(get_repo())
+    at = AppTest.from_file(app_file("app_pages/dashboard.py"), default_timeout=TIMEOUT)
+    at.session_state["workspace"] = "demo"
+    at.run()
+    no_exceptions(at)
+    labels = {m.label: m.value for m in at.metric}
+    assert labels.get("Total tickets") == "3,000"
+
+
+def test_reports_export_passes_consistency_check():
+    from supportiq.data import ingestion
+    from supportiq.ui.state import get_repo
+    ingestion.load_demo_data(get_repo())
+    at = AppTest.from_file(app_file("app_pages/reports.py"), default_timeout=TIMEOUT)
+    at.session_state["workspace"] = "demo"
+    at.run()
+    no_exceptions(at)
+    assert any(s.value.startswith("Checked:") for s in at.success)

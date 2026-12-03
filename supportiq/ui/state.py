@@ -6,6 +6,7 @@ import streamlit as st
 from supportiq import config
 from supportiq.data import ingestion
 from supportiq.db.repository import TicketRepository
+from supportiq.models.train import MODEL_PATH
 
 WORKSPACE_LABELS = {"live": "My tickets", "demo": "Demo data (synthetic)"}
 
@@ -61,3 +62,21 @@ def sidebar() -> None:
                         st.rerun()
         st.divider()
         st.caption("New tickets and uploads are always saved to **My tickets**.")
+
+
+@st.cache_data(show_spinner=False, max_entries=6)
+def _enriched_for(db_path: str, workspace: str, version: tuple, model_mtime: float,
+                  tone_ready: bool):
+    from supportiq.analytics.enrich import enrich
+    repo = _repo_for(db_path)
+    return enrich(repo.list_tickets(workspace, limit=None))
+
+
+def get_enriched(workspace: str):
+    """All tickets in a workspace with analysis results, recalculated only when data changes."""
+    import importlib.util
+    repo = get_repo()
+    mtime = MODEL_PATH.stat().st_mtime if MODEL_PATH.exists() else 0.0
+    tone_ready = importlib.util.find_spec("vaderSentiment") is not None
+    return _enriched_for(str(config.DB_PATH), workspace, repo.data_version(workspace), mtime,
+                         tone_ready)
