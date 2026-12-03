@@ -1,0 +1,245 @@
+{
+  "evaluation": {
+    "n": 48,
+    "tone_used": true,
+    "exact_agreement": 0.5625,
+    "within_one_level": 0.9791666666666666,
+    "rated_higher_than_hand": 1,
+    "rated_lower_than_hand": 20,
+    "baseline_always_most_common": {
+      "label": "Medium",
+      "agreement": 0.375
+    },
+    "critical_found": "2 of 2",
+    "per_class": {
+      "Low": {
+        "tickets": 16,
+        "agreement": 0.9375
+      },
+      "Medium": {
+        "tickets": 18,
+        "agreement": 0.5
+      },
+      "High": {
+        "tickets": 12,
+        "agreement": 0.08333333333333333
+      },
+      "Critical": {
+        "tickets": 2,
+        "agreement": 1.0
+      }
+    },
+    "confusion_matrix": {
+      "labels": [
+        "Low",
+        "Medium",
+        "High",
+        "Critical"
+      ],
+      "rows_are": "hand label",
+      "values": [
+        [
+          15,
+          1,
+          0,
+          0
+        ],
+        [
+          9,
+          9,
+          0,
+          0
+        ],
+        [
+          1,
+          10,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          2
+        ]
+      ]
+    },
+    "disagreements": [
+      {
+        "ticket_id": "MY-0028",
+        "message": "I would like you to close my account and delete my personal information as per your privacy policy.",
+        "hand": "Medium",
+        "rules": "Low",
+        "score": 0,
+        "factors": ""
+      },
+      {
+        "ticket_id": "MY-0003",
+        "message": "I moved last week and forgot to update my address. The parcel is going to my old flat in Chennai. Can you redirect it to my new address?",
+        "hand": "Medium",
+        "rules": "Low",
+        "score": 0,
+        "factors": ""
+      },
+      {
+        "ticket_id": "MY-0007",
+        "message": "Rs 2,499 got debited from my SBI account but the app says payment failed and no order was created. Please check and return my money.",
+        "hand": "High",
+        "rules": "Medium",
+        "score": 2,
+        "factors": "financial"
+      },
+      {
+        "ticket_id": "MY-0022",
+        "message": "The app freezes on the OTP screen after I enter the code, have to force close it.",
+        "hand": "High",
+        "rules": "Medium",
+        "score": 2,
+        "factors": "service"
+      },
+      {
+        "ticket_id": "MY-0031",
+        "message": "The glass top of the coffee table came completely shattered. Box looked fine from outside. Attaching photos.",
+        "hand": "Medium",
+        "rules": "Low",
+        "score": 0,
+        "factors": ""
+      },
+      {
+        "ticket_id": "MY-0012",
+        "message": "My wallet cashback of 150 is not showing at checkout, it only lets me use 0.",
+        "hand": "Medium",
+        "rules": "Low",
+        "score": 0,
+        "factors": ""
+      },
+      {
+        "ticket_id": "MY-0013",
+        "message": "Returned the jeans on 2nd Nov, courier picked it up, but refund is still 'processing'. It has been more than 2 weeks now.",
+        "hand": "High",
+        "rules": "Medium",
+        "score": 3,
+        "factors": "financial, waiting"
+      },
+      {
+        "ticket_id": "MY-0032",
+        "message": "The perfume I got smells nothing like the original and the packaging looks cheap. I think this is a duplicate product.",
+        "hand": "Medium",
+        "rules": "Low",
+        "score": 0,
+        "factors": ""
+      },
+      {
+        "ticket_id": "MY-0034",
+        "message": "Ordered a navy blue kurta and received a bright green one. Not what is shown in the picture at all.",
+        "hand": "Medium",
+        "rules": "Low",
+        "score": 0,
+        "factors": ""
+      },
+      {
+        "ticket_id": "MY-0020",
+        "message": "Your website shows 'something went wrong' on the payment page on Chrome. Tried in incognito too.",
+        "hand": "High",
+        "rules": "Medium",
+        "score": 2,
+        "factors": "service"
+      },
+      {
+        "ticket_id": "MY-0006",
+        "message": "It's my daughter's birthday on Friday and the cake stand I ordered 9 days back has not even been shipped yet. Please do something.",
+        "hand": "High",
+        "rules": "Medium",
+        "score": 2,
+        "factors": "deadline, waiting"
+      },
+      {
+        "ticket_id": "MY-0025",
+        "message": "I'm not able to log in, it says incorrect password but I just reset it 10 minutes ago.",
+        "hand": "High",
+        "rules": "Medium",
+        "score": 2,
+        "factors": "service"
+      },
+      {
+        "ticket_id": "MY-0015",
+        "message": "refund came only 600 but i paid 899. where is the rest??",
+        "hand": "High",
+        "rules": "Medium",
+        "score": 2,
+        "factors": "financial"
+      },
+      {
+        "ticket_id": "MY-0037",
+        "message": "Please cancel my Premium membership. I don't want it to renew next month.",
+        "hand": "Medium",
+        "rules": "Low",
+        "score": 0,
+        "factors": ""
+      },
+      {
+        "ticket_id": "MY-0023",
+        "message": "I am getting the same 'your order is shipped' notification every 5 minutes since morning. Very annoying, please fix.",
+        "hand": "Medium",
+        "rules": "Low",
+        "score": 0,
+        "factors": ""
+      },
+      {
+        "ticket_id": "MY-0004",
+        "message": "Your delivery person asked me for extra 50 rupees to hand over the package. Is this allowed??",
+        "hand": "High",
+        "rules": "Medium",
+        "score": 2,
+        "factors": "financial"
+      },
+      {
+        "ticket_id": "MY-0035",
+        "message": "Your size chart says L is 40 inches but the shirt I received is clearly much smaller. Very misleading.",
+        "hand": "Medium",
+        "rules": "Low",
+        "score": 0,
+        "factors": ""
+      },
+      {
+        "ticket_id": "MY-0021",
+        "message": "search not working.. typing anything gives zero results",
+        "hand": "High",
+        "rules": "Medium",
+        "score": 2,
+        "factors": "service"
+      },
+      {
+        "ticket_id": "MY-0038",
+        "message": "I cancelled my Gold plan in October but you still charged me ₹999 this month. I want this money back.",
+        "hand": "High",
+        "rules": "Medium",
+        "score": 2,
+        "factors": "financial"
+      },
+      {
+        "ticket_id": "MY-0014",
+        "message": "Bought a dress for a wedding, it doesn't fit at all. Can I still return it? Bought it 12 days ago.",
+        "hand": "Low",
+        "rules": "Medium",
+        "score": 2,
+        "factors": "deadline, waiting"
+      },
+      {
+        "ticket_id": "MY-0002",
+        "message": "hello my shoes order showing delivered but i didnt get anything, my neighbour also didnt receive. pls check",
+        "hand": "High",
+        "rules": "Low",
+        "score": 0,
+        "factors": ""
+      }
+    ]
+  },
+  "demo_data_distribution": {
+    "Low": 1470,
+    "Medium": 1100,
+    "High": 303,
+    "Critical": 127
+  },
+  "note": "One annotator, 48 tickets. The same person wrote the labels and the rules (labels first), and had read these tickets, so agreement is likely optimistic. It is a consistency check, not proof the rules suit a real support team."
+}

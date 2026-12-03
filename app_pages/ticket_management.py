@@ -6,6 +6,7 @@ from supportiq.data import schema
 from supportiq.db.repository import TicketNotFoundError
 from supportiq.models.classifier import ModelUnavailableError, predict
 from supportiq.nlp.preprocessing import extract_info, preprocess
+from supportiq.priority.rules import score_frame, score_priority
 from supportiq.sentiment import vader
 from supportiq.ui import components as ui
 from supportiq.ui.state import WORKSPACE_LABELS, current_workspace, get_repo
@@ -63,10 +64,16 @@ if results.empty:
 
 display = results[["ticket_id", "created_at", "status", "channel", "customer_id",
                    "subject", "message"]].copy()
+try:
+    _tones = vader.analyse_frame(results)["sentiment_score"].tolist()
+except vader.SentimentUnavailableError:
+    _tones = None
+display.insert(1, "priority", score_frame(results, tone_scores=_tones)["priority"].values)
 display["status"] = display["status"].fillna("Not provided")
 display["message"] = display["message"].str.slice(0, 120)
 st.dataframe(display, hide_index=True, height=320,
-             column_config={"ticket_id": "Ticket", "created_at": "Created",
+             column_config={"ticket_id": "Ticket", "priority": "Priority (rules)",
+                            "created_at": "Created",
                             "status": "Status", "channel": "Channel",
                             "customer_id": "Customer", "subject": "Subject",
                             "message": "Message (first 120 characters)"})
@@ -117,11 +124,16 @@ with left:
                     st.info(f"The known category in the data is **{ui.escape_md(known)}**, so "
                             "the model got this one wrong.")
         st.divider()
+        tone = None
         try:
-            ui.sentiment_view(vader.analyse(ticket["message"]))
+            tone_result = vader.analyse(ticket["message"])
+            tone = tone_result.compound
+            ui.sentiment_view(tone_result)
         except vader.SentimentUnavailableError as exc:
             ui.sentiment_view(None, unavailable_message=str(exc))
-        st.caption("Priority and a suggested reply will be added in Phases 7–8.")
+        st.divider()
+        ui.priority_view(score_priority(ticket["message"], tone))
+        st.caption("A suggested reply will be added in Phase 8.")
 
 with right:
     with st.container(border=True):

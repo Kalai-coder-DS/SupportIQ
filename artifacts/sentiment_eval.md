@@ -8,6 +8,7 @@ Hand labels: {'negative': 30, 'neutral': 17, 'positive': 1}
 |---|---|---|
 | VADER + SupportIQ domain words (used in the app) | 43.8% | 45.5% |
 | VADER only | 39.6% | 40.9% |
+| Always guessing 'Negative' (for comparison) | 62.5% | — |
 
 ## Agreement by hand label (app setting)
 

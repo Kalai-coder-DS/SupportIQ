@@ -185,21 +185,46 @@ def category_view(pred, metrics: dict | None = None) -> None:
 
 
 SENTIMENT_TEXT = {
-    "Negative": ("The customer sounds unhappy, or is describing something that went wrong.",
+    "Negative": ("The message uses negative or upset wording.",
                  "Acknowledge the problem first, then explain what will happen next. A negative "
                  "tone on its own does not make a ticket urgent."),
-    "Neutral": ("No strong feeling either way — usually a question or a request.",
+    "Neutral": ("The wording is neither clearly positive nor negative. The customer may still "
+                "be describing a real problem.",
                 "Answer the question clearly. A calm message can still describe a serious "
                 "problem, so read it in full."),
-    "Positive": ("The customer sounds pleased — for example thanking the team.",
+    "Positive": ("The message uses positive or friendly wording — for example thanks or "
+                 "praise. Polite complaints can also score here.",
                  "Thank them, and pass any praise on to the team mentioned."),
 }
 
 
+def sentiment_check_summary() -> str | None:
+    """One sentence with the measured agreement, if the sentiment check has been run."""
+    import json
+
+    from supportiq import config
+    try:
+        r = json.loads((config.ARTIFACTS_DIR / "sentiment_eval.json").read_text("utf-8"))
+        w = r["with_domain_words"]
+    except (OSError, ValueError, KeyError):
+        return None
+    text = (f"On {w['n']} hand-labelled tickets this agreed with a person "
+            f"{w['agreement']:.0%} of the time")
+    b = w.get("baseline_always_most_common")
+    if b:
+        text += (f" — less than simply answering '{b['label']}' every time "
+                 f"({b['agreement']:.0%})" if b["agreement"] > w["agreement"]
+                 else f" (always answering '{b['label']}' would agree {b['agreement']:.0%})")
+    return text + "."
+
+
 def sentiment_view(result, unavailable_message: str | None = None) -> None:
-    """Show a rule-based sentiment result with its reasons."""
+    """Show the rule-based tone-of-wording result with its reasons and limits."""
     st.markdown(badge("rule") + " VADER word list and rules — not machine learning",
                 unsafe_allow_html=True)
+    st.caption("This measures the **emotional wording** of the message, not whether something "
+               "went wrong. Many customers describe serious problems calmly, so use it as a "
+               "hint about mood only — never to decide urgency.")
     if unavailable_message:
         st.warning(unavailable_message)
         return
@@ -207,7 +232,7 @@ def sentiment_view(result, unavailable_message: str | None = None) -> None:
         st.warning("There are no words to judge the tone of this message.")
         return
     c1, c2 = st.columns([2, 1])
-    c1.metric("Sentiment", result.label)
+    c1.metric("Tone of wording", result.label)
     c2.metric("Score (−1 to +1)", f"{result.compound:+.2f}",
               help="VADER's 'compound' score. Above +0.05 is positive, below −0.05 is negative.")
     meaning, next_step = SENTIMENT_TEXT[result.label]
@@ -228,5 +253,51 @@ def sentiment_view(result, unavailable_message: str | None = None) -> None:
         why.append("Includes SupportIQ's support-specific words: "
                    + ", ".join(f"*{escape_md(w)}*" for w in result.domain_words_used) + ".")
     explain(meaning, why, next_step)
-    st.caption("Tone detection is approximate: it can miss sarcasm, and polite complaints can "
-               "read as neutral or even positive.")
+    measured = sentiment_check_summary()
+    st.caption("Tone detection is approximate: it misses sarcasm, and polite complaints can "
+               "read as neutral or even positive." + (f" {measured}" if measured else ""))
+
+
+PRIORITY_TEXT = {
+    "Critical": ("This ticket needs attention immediately.",
+                 "Escalate to a senior agent now. For a possible security or fraud problem, "
+                 "secure the account or block the payment first, then reply."),
+    "High": ("This ticket should be handled ahead of normal tickets.",
+             "Pick it up soon, check the details mentioned, and give the customer a clear "
+             "update on what happens next."),
+    "Medium": ("Something has gone wrong, but it is not urgent.",
+               "Handle it in the normal queue and resolve the problem described."),
+    "Low": ("A question or request — nothing seems to have gone wrong.",
+            "Answer it when time allows."),
+}
+
+
+def priority_view(result) -> None:
+    """Show the rule-based priority, every factor that counted, and its limits."""
+    st.markdown(badge("rule") + " Points system with fixed, readable rules — not machine "
+                "learning", unsafe_allow_html=True)
+    if result.is_empty:
+        st.warning("There is no text to assess.")
+        return
+    c1, c2 = st.columns([2, 1])
+    c1.metric("Priority", result.level)
+    c2.metric("Points", f"{result.score}",
+              help="0–1 Low · 2–3 Medium · 4–5 High · 6+ Critical. A possible security or "
+                   "fraud problem is always Critical.")
+    meaning, next_step = PRIORITY_TEXT[result.level]
+    why = []
+    if result.override:
+        why.append(f"**{escape_md(result.override)}** — this rule always sets Critical.")
+    counted = [f for f in result.factors if f.points]
+    for f in counted:
+        why.append(f"**+{f.points} {escape_md(f.title)}** — found: “{escape_md(f.evidence)}”")
+    if not counted and not result.override:
+        why.append("No problem signals were found (money, service not working, repeated "
+                   "contact, urgency, deadlines or long waits).")
+    for note in result.notes:
+        why.append(escape_md(note))
+    if not result.tone_checked:
+        why.append("Tone of wording was not checked, so it added no points.")
+    explain(meaning, why, next_step)
+    st.caption("Rules can miss problems described in unusual words, and they don't know your "
+               "business policies. Always read the ticket before acting on its priority.")

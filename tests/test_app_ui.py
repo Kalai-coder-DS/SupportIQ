@@ -115,4 +115,14 @@ def test_analyse_page_shows_sentiment():
     at.button(key="an_go").click().run()
     no_exceptions(at)
     labels = {m.label: m.value for m in at.metric}
-    assert labels.get("Sentiment") == "Positive"
+    assert labels.get("Tone of wording") == "Positive"
+
+
+def test_analyse_page_shows_priority_with_reasons():
+    at = AppTest.from_file(app_file("app_pages/analyse_ticket.py"), default_timeout=TIMEOUT).run()
+    at.button(key="sample_Delayed paid order").click().run()
+    at.button(key="an_go").click().run()
+    no_exceptions(at)
+    labels = {m.label: m.value for m in at.metric}
+    assert labels.get("Priority") in {"High", "Critical"}
+    assert any("Money taken" in m.value for m in at.markdown)

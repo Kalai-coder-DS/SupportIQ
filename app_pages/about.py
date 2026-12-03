@@ -22,7 +22,7 @@ st.table({
               "4 Text preprocessing", "5 Category model", "6 Sentiment", "7 Priority",
               "8 AI replies", "9 Dashboard & reports", "10 UI polish", "11 Testing",
               "12 Docs & deployment"],
-    "Status": ["Done", "Done", "Done", "Done", "Done", "Done", "Planned", "Planned",
+    "Status": ["Done", "Done", "Done", "Done", "Done", "Done", "Done", "Planned",
                "Planned", "Planned", "Planned", "Planned"],
 })
 
@@ -47,7 +47,7 @@ from supportiq import config  # noqa: E402
 
 
 def _sentiment_section() -> None:
-    st.subheader("Sentiment (rule-based)")
+    st.subheader("Tone of wording (rule-based sentiment)")
     path = config.ARTIFACTS_DIR / "sentiment_eval.json"
     st.markdown("Sentiment uses **VADER**, a published word list (about 7,500 words with "
                 "hand-assigned scores) plus rules for negation, CAPITALS and '!!!'. It was not "
@@ -61,9 +61,21 @@ def _sentiment_section() -> None:
                 "`python scripts/evaluate_sentiment.py` to compare VADER with hand labels.")
         return
     w, v = report["with_domain_words"], report["vader_only"]
-    s1, s2 = st.columns(2)
+    s1, s2, s3 = st.columns(3)
     s1.metric("Agreement with hand labels (app setting)", f"{w['agreement']:.0%}")
     s2.metric("VADER alone", f"{v['agreement']:.0%}")
+    b = w.get("baseline_always_most_common")
+    if b:
+        s3.metric(f"Always answering '{b['label']}'", f"{b['agreement']:.0%}")
+        if b["agreement"] > w["agreement"]:
+            st.warning("On these tickets VADER agrees with a person **less often than simply "
+                       f"answering '{b['label']}' every time**. VADER measures emotional "
+                       "wording, but most support tickets describe a problem calmly. That is "
+                       "why the app calls it *tone of wording* and why priority does not "
+                       "depend on it.")
+    else:
+        s3.caption("Re-run `python scripts/evaluate_sentiment.py` to add the 'always the most "
+                   "common label' comparison.")
     st.caption(f"{w['n']} hand-written tickets labelled by one person: "
                f"{report['label_distribution']}. With so few tickets, and only one positive "
                "example, treat this as a rough indication.")
@@ -166,3 +178,39 @@ with tab_method:
 
 st.divider()
 _sentiment_section()
+
+
+def _priority_section() -> None:
+    st.subheader("Priority (rule-based)")
+    from supportiq.priority import rules as prules
+    st.markdown("Priority is a **points system**. Each rule below adds points when the message "
+                "contains that kind of problem; the evidence words are shown with every result. "
+                "0–1 Low · 2–3 Medium · 4–5 High · 6+ Critical, and a possible security or "
+                f"fraud problem is always Critical. Very negative wording adds at most "
+                f"{prules.TONE_POINTS} point.")
+    st.dataframe([{"Rule": title, "Points": pts, "Meaning": why}
+                  for _, title, pts, why, _ in prules.RULES]
+                 + [{"Rule": "Waiting a long time", "Points": 1,
+                     "Meaning": "A wait of three days or more is mentioned."},
+                    {"Rule": "Strongly negative wording", "Points": prules.TONE_POINTS,
+                     "Meaning": f"Tone score of {prules.TONE_THRESHOLD} or lower."}],
+                 hide_index=True)
+    try:
+        r = json.loads((config.ARTIFACTS_DIR / "priority_eval.json").read_text("utf-8"))
+        e = r["evaluation"]
+    except (OSError, ValueError, KeyError):
+        st.info("Run `python scripts/evaluate_priority.py` to compare the rules with hand "
+                "labels.")
+        return
+    p1, p2, p3 = st.columns(3)
+    p1.metric("Exact agreement with hand labels", f"{e['exact_agreement']:.0%}")
+    p2.metric("Within one level", f"{e['within_one_level']:.0%}")
+    b = e["baseline_always_most_common"]
+    p3.metric(f"Always answering '{b['label']}'", f"{b['agreement']:.0%}")
+    st.caption(f"Critical tickets found: {e['critical_found']}. Rated lower than the hand label: "
+               f"{e['rated_lower_than_hand']}; higher: {e['rated_higher_than_hand']}. "
+               + r["note"])
+
+
+st.divider()
+_priority_section()

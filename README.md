@@ -5,8 +5,8 @@ tickets. It reads each customer message, explains its results in plain English, 
 clear line between **model predictions**, **rule-based outputs**, **statistics** and
 **AI-generated suggestions**.
 
-> **Project status:** in active development — Phases 1–6 of 12 are complete.
-> Priority, AI reply suggestions and the analytics dashboard are planned and not yet built. Pages for those features say so instead of showing made-up
+> **Project status:** in active development — Phases 1–7 of 12 are complete.
+> AI reply suggestions and the analytics dashboard are planned and not yet built. Pages for those features say so instead of showing made-up
 > results.
 
 ## What works today
@@ -19,7 +19,8 @@ clear line between **model predictions**, **rule-based outputs**, **statistics**
 | Ticket Management | Search, filters, ticket details, status changes with history, internal notes |
 | Analyse Ticket | Step-by-step text preprocessing view, extracted details, and an explained **category prediction** with confidence |
 | Category model | TF-IDF + linear models compared with cross-validation; honest test and real-world-style evaluation (see below) |
-| Sentiment | Rule-based (VADER word list + a few support-specific words), with the words that drove each result |
+| Tone of wording | Rule-based sentiment (VADER word list + a few support-specific words), with the words that drove each result |
+| Priority | Transparent points system (Low / Medium / High / Critical) that quotes the words behind every point; security and fraud reports are always Critical |
 | Demo data | 3,000 **synthetic** tickets across 8 categories, generated with a fixed seed |
 
 ## Tech stack
@@ -39,6 +40,7 @@ supportiq/
   db/                   SQLite schema and repository (all database access)
   nlp/                  Text preprocessing and detail extraction
   sentiment/            Rule-based sentiment (VADER) with explanations
+  priority/             Rule-based priority points system
   models/               Category model training, evaluation and prediction
   ui/                   Theme, shared components, app state
 scripts/                Build sample data, data quality report, train the category model
@@ -68,6 +70,7 @@ python scripts\data_quality_report.py
 #    and check sentiment against hand labels
 python scripts\train_model.py
 python scripts\evaluate_sentiment.py
+python scripts\evaluate_priority.py
 
 # 5. Run the tests
 python -m pytest -q
@@ -114,11 +117,38 @@ and only the message text is used as input.
 
 ## Sentiment check
 
-Sentiment is rule-based (VADER), so there is no training score. Instead,
-`scripts/evaluate_sentiment.py` compares it with sentiment labels written by hand for the 48
-evaluation tickets (`data/eval/sentiment_labels.csv`, rules in
-`data/eval/SENTIMENT_LABEL_GUIDE.md`) and writes `artifacts/sentiment_eval.md`. With one
-annotator, 48 tickets and only one positive example, the result is a rough indication.
+Sentiment is rule-based (VADER), so there is no training score. `scripts/evaluate_sentiment.py`
+compares it with sentiment labels written by hand for the 48 evaluation tickets
+(`data/eval/sentiment_labels.csv`, rules in `data/eval/SENTIMENT_LABEL_GUIDE.md`).
+Measured result:
+
+| Setting | Agreement with hand labels |
+|---|---|
+| VADER + SupportIQ support words (used in the app) | 43.8% (21 of 48) |
+| VADER alone | 39.6% (19 of 48) |
+| Always answering "Negative" (for comparison) | 62.5% (30 of 48) |
+
+VADER scores emotional wording, but most support tickets describe a problem calmly, so it often
+calls them neutral, or positive when they are polite. It agrees with a person **less often than
+always answering "Negative"**. The app therefore calls it *tone of wording*, shows this result on
+the About page, and never uses it to decide urgency. A real improvement would need a model
+trained on many real labelled tickets. With one annotator, 48 tickets and only one positive
+example, these figures are a rough indication.
+
+## Priority check
+
+Priority is a transparent points system (`supportiq/priority/rules.py`): money taken or owed +2,
+service not working +2, repeated contact +2, stated urgency +2, deadline +1, waiting 3+ days +1,
+strongly negative wording +1 at most. 0–1 Low · 2–3 Medium · 4–5 High · 6+ Critical; possible
+security or fraud reports are always Critical. Every point is shown with the words that triggered it.
+
+`scripts/evaluate_priority.py` compares the rules with priority labels written by hand
+**before** the rules (`data/eval/priority_labels.csv`). First measurement (without the tone score):
+**54.2% exact agreement**, **97.9% within one level**, both Critical tickets found; always
+answering "Medium" would agree 37.5%. 21 of the 22 disagreements rate the ticket **one level
+lower** than the hand label: a single strong problem (money or service) reaches only Medium, and
+damaged or wrong products have no rule yet. The same person wrote the labels and the rules, so
+this is a consistency check, not proof the rules suit a real support team.
 
 ## Roadmap
 
@@ -130,7 +160,7 @@ annotator, 48 tickets and only one positive example, the result is a rough indic
 | 4 | NLP preprocessing pipeline | ✅ Done |
 | 5 | Ticket category classification (TF-IDF + linear models, honest evaluation) | ✅ Done |
 | 6 | Sentiment analysis (rule-based, labelled as such) | ✅ Done |
-| 7 | Transparent priority and urgency scoring | Planned |
+| 7 | Transparent priority and urgency scoring | ✅ Done |
 | 8 | Optional AI response suggestions with safe fallback | Planned |
 | 9 | Analytics dashboard and reports | Planned |
 | 10 | UI/UX refinement | Planned |
@@ -141,8 +171,8 @@ The full plan is in `docs/PHASE1_PLAN.md`.
 
 ## Limitations (current)
 
-- No priority assessment yet (Phase 7).
-- Sentiment is rule-based: it can miss sarcasm, and polite complaints may read as neutral or positive.
+- Tone of wording is a weak signal on support tickets (see *Sentiment check*); it is never used to decide urgency.
+- Priority rules rate many tickets one level lower than a person would, and have no rule yet for damaged or wrong products (see *Priority check*).
 - The category model is trained on synthetic data; retrain on real labelled tickets before relying on it.
 - Text processing is designed for English.
 - Detail extraction (order numbers, amounts) uses fixed patterns and can miss unusual formats.

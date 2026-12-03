@@ -34,6 +34,7 @@ def evaluate(merged: pd.DataFrame, use_domain_words: bool) -> dict:
         per_class[lab] = {"tickets": n,
                           "agreement": float(agree[truth == lab].mean()) if n else None}
     nb = merged["borderline"] == "no"
+    majority = truth.value_counts().idxmax()
     disagreements = merged.loc[~agree, ["ticket_id", "message"]].assign(
         hand_label=truth[~agree], vader=pred[~agree],
         score=[round(r.compound, 3) for r, a in zip(results, agree) if not a])
@@ -42,6 +43,8 @@ def evaluate(merged: pd.DataFrame, use_domain_words: bool) -> dict:
         "n": int(len(merged)),
         "agreement": float(agree.mean()),
         "agreement_excluding_borderline": float(agree[nb].mean()),
+        "baseline_always_most_common": {"label": majority,
+                                        "agreement": float((truth == majority).mean())},
         "per_class": per_class,
         "confusion_matrix": {"labels": LABELS, "rows_are": "hand label",
                              "values": cm.values.tolist()},
@@ -83,6 +86,8 @@ def main() -> None:
     for name, r in (("VADER + SupportIQ domain words (used in the app)", with_domain),
                     ("VADER only", without)):
         lines.append(f"| {name} | {r['agreement']:.1%} | {r['agreement_excluding_borderline']:.1%} |")
+    b = with_domain["baseline_always_most_common"]
+    lines.append(f"| Always guessing '{b['label']}' (for comparison) | {b['agreement']:.1%} | — |")
     lines += ["", "## Agreement by hand label (app setting)", "", "| Hand label | Tickets | Agreement |",
               "|---|---|---|"]
     for lab, v in with_domain["per_class"].items():
@@ -100,6 +105,8 @@ def main() -> None:
     for name, r in (("VADER + domain words", with_domain), ("VADER only", without)):
         print(f"{name:22s} agreement {r['agreement']:.1%} "
               f"(excluding borderline {r['agreement_excluding_borderline']:.1%})")
+    b = with_domain["baseline_always_most_common"]
+    print(f"{'Always ' + repr(b['label']):22s} agreement {b['agreement']:.1%}  (simple comparison)")
     print("Per hand label (app setting):",
           {k: (None if v['agreement'] is None else round(v['agreement'], 2))
            for k, v in with_domain["per_class"].items()})

@@ -14,6 +14,10 @@
     "n": 48,
     "agreement": 0.4375,
     "agreement_excluding_borderline": 0.45454545454545453,
+    "baseline_always_most_common": {
+      "label": "Negative",
+      "agreement": 0.625
+    },
     "per_class": {
       "Negative": {
         "tickets": 30,
@@ -250,6 +254,10 @@
     "n": 48,
     "agreement": 0.3958333333333333,
     "agreement_excluding_borderline": 0.4090909090909091,
+    "baseline_always_most_common": {
+      "label": "Negative",
+      "agreement": 0.625
+    },
     "per_class": {
       "Negative": {
         "tickets": 30,
