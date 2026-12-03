@@ -15,7 +15,7 @@ from supportiq.priority import rules
 from supportiq.sentiment import vader
 
 ANALYSIS_COLUMNS = ["predicted_category", "confidence", "is_uncertain", "tone", "tone_score",
-                    "priority", "priority_score"]
+                    "priority", "priority_score", "priority_reasons"]
 
 
 @dataclass
@@ -56,6 +56,7 @@ def enrich(tickets: pd.DataFrame, model=None, analyzer=None) -> EnrichResult:
     prio = rules.score_frame(df, tone_scores=df["tone_score"].tolist())
     df["priority"] = pd.Series(list(prio["priority"]), dtype=object)
     df["priority_score"] = prio["priority_score"].values
+    df["priority_reasons"] = prio["priority_reasons"].values
     if not tone_ok:
         notes.append("Priority was calculated without the tone point.")
 

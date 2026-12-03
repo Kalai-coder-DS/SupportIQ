@@ -210,4 +210,12 @@ def score_frame(df, text_col: str = "message", id_col: str = "ticket_id", tone_s
     results = [score_priority(t, s if s == s else None) for t, s in zip(df[text_col], tones)]
     return pd.DataFrame({id_col: list(df[id_col]),
                          "priority": pd.Series([r.level for r in results], dtype=object),
-                         "priority_score": [r.score for r in results]})
+                         "priority_score": [r.score for r in results],
+                         "priority_reasons": [reasons_text(r) for r in results]})
+
+
+def reasons_text(result: PriorityResult) -> str:
+    """One-line list of what raised the priority, for exports."""
+    parts = ([result.override] if result.override else []) + \
+            [f"{f.title} (+{f.points})" for f in result.factors if f.points]
+    return "; ".join(parts)

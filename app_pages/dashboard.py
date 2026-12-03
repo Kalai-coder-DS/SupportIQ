@@ -32,7 +32,8 @@ for note in result.notes:
     st.caption(f"ⓘ {note}")
 
 df, filters_text, undated = ui.ticket_filters(result.df, "dash")
-st.markdown(f"Showing **{len(df):,}** of {len(result.df):,} tickets · filters: {filters_text}")
+st.markdown(f"Showing **{len(df):,}** of {len(result.df):,} tickets · filters: "
+            f"{ui.escape_md(filters_text)}")
 if undated:
     st.caption(f"{undated:,} ticket(s) without a date are hidden while a date range is set.")
 if df.empty:

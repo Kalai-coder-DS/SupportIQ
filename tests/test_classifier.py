@@ -184,3 +184,20 @@ def test_shipped_model_and_metrics_exist_and_agree():
     loaded = classifier.load_model()
     assert m is not None and loaded.summary["model_name"] == m["model_name"]
     assert loaded.summary["test_macro_f1"] == pytest.approx(m["test"]["macro_f1"])
+
+
+# ------------------------------------------------- prediction failures (Phase 11)
+class _BrokenPipeline:
+    classes_ = ["Other"]
+
+    def predict_proba(self, X):
+        raise ValueError("corrupted model")
+
+
+def test_prediction_failure_becomes_friendly_error():
+    broken = classifier.LoadedModel(_BrokenPipeline(), {}, [])
+    with pytest.raises(ModelUnavailableError, match="could not make a prediction"):
+        classifier.predict("I was charged twice", broken)
+    df = pd.DataFrame({"ticket_id": ["a"], "message": ["I was charged twice"]})
+    with pytest.raises(ModelUnavailableError, match="could not make predictions"):
+        classifier.predict_frame(df, model=broken)

@@ -164,3 +164,11 @@ def test_evaluation_script_runs():
     e = report["evaluation"]
     assert e["n"] == 48 and 0 <= e["exact_agreement"] <= e["within_one_level"] <= 1
     assert sum(report["demo_data_distribution"].values()) == 3000
+
+
+def test_score_frame_reasons_match_single_scoring():
+    from supportiq.priority.rules import reasons_text
+    msgs = ["I was charged twice, please help ASAP", "hello", "Someone hacked my account"]
+    out = score_frame(pd.DataFrame({"ticket_id": ["a", "b", "c"], "message": msgs}))
+    assert list(out["priority_reasons"]) == [reasons_text(score_priority(m)) for m in msgs]
+    assert out.loc[1, "priority_reasons"] == "" and "security" in out.loc[2, "priority_reasons"]

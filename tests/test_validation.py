@@ -256,3 +256,22 @@ def test_messy_demo_file_expected_outcome():
 def test_upload_template_is_valid():
     r = validate_csv(config.UPLOAD_TEMPLATE_CSV, reference_time=REF)
     assert r.ok and len(r.rejected) == 0 and not codes(r, "warning")
+
+
+# ----------------------------------------------------- separators (Phase 11)
+def test_semicolon_file_is_read_with_warning():
+    r = validate_csv(b"ticket_id;message;channel\nT1;hello, my order is late;Email\n",
+                     reference_time=REF)
+    assert r.ok and "separator_detected" in codes(r, "warning")
+    assert r.valid.loc[0, "message"] == "hello, my order is late"   # comma kept inside text
+    assert r.valid.loc[0, "channel"] == "Email"
+
+
+def test_tab_file_is_read_with_warning():
+    r = validate_csv(b"ticket_id\tmessage\nT1\thello\n", reference_time=REF)
+    assert r.ok and len(r.valid) == 1 and "separator_detected" in codes(r, "warning")
+
+
+def test_unrecognised_semicolon_file_gets_a_hint():
+    r = validate_csv(b"id_x;text_y\n1;2\n", reference_time=REF)
+    assert not r.ok and "semicolons" in r.file_errors[0].message

@@ -307,3 +307,52 @@ def test_daily_view_has_no_partial_periods(small):
 def test_demo_data_last_week_is_incomplete(demo):
     vol, unit, _ = M.volume_over_time(demo)
     assert vol["is_partial"].sum() == 1 and vol["is_partial"].iloc[-1]
+
+
+# ------------------------------------------------------ empty data (Phase 11)
+def test_empty_workspace_runs_through_everything(tmp_path):
+    from supportiq.db.repository import TicketRepository
+    repo = TicketRepository(tmp_path / "empty.db").init()
+    r = E.enrich(repo.list_tickets("live", limit=None), analyzer=FakeAnalyzer())
+    df = r.df
+    k = M.kpis(df)
+    assert k.total == 0 and k.resolution is None
+    assert M.category_counts(df).empty and M.top_phrases(df).empty
+    vol, _, missing = M.volume_over_time(df)
+    assert vol.empty and missing == 0
+    assert M.department_table(df) is None and M.category_priority(df).empty
+    ex = R.build_export(df)
+    assert ex.empty and R.validate_export(ex, df) == []
+    assert "Tickets: **0**" in R.summary_markdown(df, "t", "none", [], "now", False)
+
+
+def test_tickets_without_status_or_dates():
+    df = E.enrich(pd.DataFrame({"ticket_id": ["a", "b"],
+                                "message": ["it is the", "I was charged twice"],
+                                "status": [None, None], "created_at": [None, None],
+                                "resolved_at": [None, None]}), analyzer=FakeAnalyzer()).df
+    k = M.kpis(df)
+    assert (k.open, k.resolved, k.status_not_provided) == (0, 0, 2)
+    assert M.volume_over_time(df)[2] == 2
+    # a message with only filler words still gets a priority (Low: no problem signals),
+    # but no category prediction, because nothing is left to classify
+    assert list(df["priority"]) == ["Low", "Medium"]
+    assert df.loc[0, "predicted_category"] is None
+
+
+def test_export_uses_reasons_from_analysis_and_check_catches_wrong_reasons(export_pair):
+    ex, sel = export_pair
+    assert list(ex["priority_reasons"]) == list(sel["priority_reasons"])
+    bad = ex.copy()
+    bad["priority_reasons"] = "Made-up reason (+9)"
+    problems = R.validate_export(bad, sel, classifier.load_model(), sample_size=200)
+    assert any("Priority for" in p for p in problems)
+
+
+def test_batch_prediction_matches_single_predictions(demo):
+    model = classifier.load_model()
+    sample = demo.sample(40, random_state=1)
+    batch = classifier.predict_frame(sample, model=model)
+    for msg, label, conf in zip(sample["message"], batch["predicted_category"], batch["confidence"]):
+        single = classifier.predict(msg, model)
+        assert single.label == label and single.confidence == pytest.approx(conf)

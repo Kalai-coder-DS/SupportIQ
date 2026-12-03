@@ -111,7 +111,7 @@ with upload_tab:
             if not result.ok:
                 st.error("This file can't be imported:")
                 for issue in result.file_errors:
-                    st.markdown(f"- {issue.message}")
+                    st.markdown(f"- {ui.escape_md(issue.message)}")
             else:
                 s = result.summary()
                 m1, m2, m3, m4 = st.columns(4)
@@ -123,7 +123,7 @@ with upload_tab:
                 renamed = {k: v for k, v in result.column_mapping.items() if k != v}
                 if renamed:
                     st.caption("Columns matched by name: " + ", ".join(
-                        f"'{k}' → {v}" for k, v in renamed.items()))
+                        f"'{ui.escape_md(k)}' → {v}" for k, v in renamed.items()))
 
                 t1, t2, t3 = st.tabs(["Preview", f"Rejected rows ({s['rows_rejected']})",
                                       f"Warnings ({s['warnings']})"])

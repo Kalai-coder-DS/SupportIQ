@@ -17,7 +17,7 @@ if get_repo().count_tickets(ws) == 0:
 with st.spinner("Analysing tickets…"):
     result = get_enriched(ws)
 df, filters_text, undated = ui.ticket_filters(result.df, "rep")
-st.markdown(f"**{len(df):,}** ticket(s) selected · filters: {filters_text}")
+st.markdown(f"**{len(df):,}** ticket(s) selected · filters: {ui.escape_md(filters_text)}")
 if undated:
     st.caption(f"{undated:,} ticket(s) without a date are excluded by the date range.")
 if df.empty:
@@ -42,7 +42,7 @@ problems = R.validate_export(export, df, model)
 if problems:
     st.error("The export failed its consistency check, so it can't be downloaded:")
     for p in problems:
-        st.markdown(f"- {p}")
+        st.markdown(f"- {ui.escape_md(p)}")
 else:
     st.success(f"Checked: {len(export):,} rows, one per selected ticket ID; messages match their "
                "IDs; category and priority recomputed for a random sample of rows match.")

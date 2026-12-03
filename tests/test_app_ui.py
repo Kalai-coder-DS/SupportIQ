@@ -91,7 +91,8 @@ def test_management_lists_demo_tickets():
     no_exceptions(at)
     assert any("3,000" in m.value for m in at.markdown)
     at.text_input(key="tm_search").input("zzzz-no-such-ticket").run()
-    assert any("No tickets match" in i.value for i in at.markdown)
+    # the "no results" message is now an empty-state card (rendered as markdown)
+    assert any("No tickets match" in m.value for m in at.markdown)
 
 
 def test_analyse_page_shows_category_prediction():

@@ -136,7 +136,11 @@ def predict(text: str | None, model: LoadedModel | None = None) -> CategoryPredi
         return CategoryPrediction(label=None, confidence=None, is_empty=True)
     model = model or load_model()
     pipe = model.pipeline
-    proba = pipe.predict_proba([text])[0]
+    try:
+        proba = pipe.predict_proba([text])[0]
+    except Exception as exc:  # corrupted or incompatible model object
+        raise ModelUnavailableError(f"The model could not make a prediction "
+                                    f"({type(exc).__name__}). {RETRAIN_HINT}") from exc
     classes = list(pipe.classes_)
     order = np.argsort(proba)[::-1]
     probs = [(classes[i], float(proba[i])) for i in order]
@@ -153,11 +157,24 @@ def predict_frame(df: pd.DataFrame, text_col: str = "message", id_col: str = "ti
     out = pd.DataFrame({id_col: df[id_col].values,
                         "predicted_category": None, "confidence": np.nan,
                         "is_uncertain": False}).astype({"predicted_category": object})
-    texts = df[text_col].tolist()
-    usable = [i for i, t in enumerate(texts) if clean_text(t)]
+    pipe = model.pipeline
+    has_clean_step = hasattr(pipe, "named_steps") and "clean" in pipe.named_steps
+    if has_clean_step:  # clean once, then run the rest of the pipeline on the cleaned text
+        cleaned = pipe.named_steps["clean"].transform(df[text_col].tolist())
+        rest = pipe[1:]
+    else:
+        cleaned = [clean_text(t) for t in df[text_col].tolist()]
+        rest = pipe
+    usable = [i for i, t in enumerate(cleaned) if t]
     if usable:
-        proba = model.pipeline.predict_proba([texts[i] for i in usable])
-        classes = np.asarray(model.pipeline.classes_)
+        try:
+            batch = [cleaned[i] for i in usable] if has_clean_step \
+                else [df[text_col].iloc[i] for i in usable]
+            proba = rest.predict_proba(batch)
+        except Exception as exc:
+            raise ModelUnavailableError(f"The model could not make predictions "
+                                        f"({type(exc).__name__}). {RETRAIN_HINT}") from exc
+        classes = np.asarray(pipe.classes_)
         best = proba.argmax(axis=1)
         out.loc[usable, "predicted_category"] = classes[best]
         out.loc[usable, "confidence"] = proba.max(axis=1)

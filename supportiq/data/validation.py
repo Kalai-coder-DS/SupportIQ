@@ -133,6 +133,24 @@ def read_ticket_csv(source, max_mb: float | None = None, max_rows: int | None = 
         return None, issues + [Issue(ERROR, "file_not_csv",
                                      f"The file could not be read as CSV: {exc}")]
 
+    # Excel in many countries saves "CSV" with semicolons (or tabs). If the header splits
+    # into recognisable SupportIQ columns that way, read it with that separator instead.
+    if len(df.columns) == 1:
+        header = str(df.columns[0])
+        for sep, name in ((";", "semicolons"), ("\t", "tabs")):
+            parts = header.split(sep)
+            known = {schema.resolve_column(c) for c in parts} - {None}
+            if len(parts) > 1 and set(schema.REQUIRED_COLUMNS) <= known:
+                try:
+                    df = pd.read_csv(io.StringIO(text), dtype=str, keep_default_na=False,
+                                     na_filter=False, sep=sep)
+                except (pd.errors.ParserError, ValueError):
+                    break
+                issues.append(Issue(WARNING, "separator_detected",
+                                    f"The file uses {name} between columns instead of commas; "
+                                    "it was read accordingly."))
+                break
+
     if len(df) > max_rows:
         return None, issues + [Issue(ERROR, "too_many_rows",
                                      f"The file has {len(df):,} rows; the limit is {max_rows:,}. "
@@ -200,9 +218,17 @@ def validate_dataframe(df: pd.DataFrame, existing_ids: Iterable[str] | None = No
     missing = [c for c in schema.REQUIRED_COLUMNS if c not in mapping.values()]
     if missing:
         found = ", ".join(map(str, df.columns)) or "(none)"
+        hint = ""
+        if len(df.columns) == 1:
+            header = str(df.columns[0])
+            for sep, name in ((";", "semicolons"), ("\t", "tabs"), ("|", "'|' characters")):
+                if sep in header:
+                    hint = (f" The file seems to use {name} between columns instead of commas. "
+                            "In Excel, use 'Save As → CSV UTF-8 (Comma delimited)'.")
+                    break
         issues.append(Issue(ERROR, "missing_required_columns",
                             f"Required column(s) missing: {', '.join(missing)}. "
-                            f"Columns found: {found}."))
+                            f"Columns found: {found}.{hint}"))
         return _empty_result(issues, mapping)
     if df.empty:
         issues.append(Issue(ERROR, "no_rows", "The file has a header but no ticket rows."))

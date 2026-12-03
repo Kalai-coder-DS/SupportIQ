@@ -31,13 +31,10 @@ def build_export(enriched: pd.DataFrame) -> pd.DataFrame:
     df = enriched.copy()
     if "category_label" not in df and "category" in df:
         df = df.rename(columns={"category": "category_label"})
-    reasons = []
-    for msg, tone in zip(df["message"], df["tone_score"]):
-        r = rules.score_priority(msg, None if pd.isna(tone) else tone)
-        parts = ([r.override] if r.override else []) + \
-                [f"{f.title} (+{f.points})" for f in r.factors if f.points]
-        reasons.append("; ".join(parts))
-    df["priority_reasons"] = reasons
+    if "priority_reasons" not in df:  # older callers: work them out from the messages
+        df["priority_reasons"] = [
+            rules.reasons_text(rules.score_priority(msg, None if pd.isna(t) else t))
+            for msg, t in zip(df["message"], df["tone_score"])]
     for col in ("created_at", "resolved_at"):
         df[col] = pd.to_datetime(df[col], errors="coerce").dt.strftime("%Y-%m-%d %H:%M:%S")
     df["confidence"] = df["confidence"].round(4)
@@ -70,7 +67,9 @@ def validate_export(export: pd.DataFrame, source: pd.DataFrame, model=None,
     for tid in ids[:sample_size]:
         row = exp.loc[tid]
         tone = None if pd.isna(row["tone_score"]) else float(row["tone_score"])
-        if rules.score_priority(row["message"], tone).level != row["priority"]:
+        recheck = rules.score_priority(row["message"], tone)
+        if recheck.level != row["priority"] or (
+                "priority_reasons" in exp and rules.reasons_text(recheck) != row["priority_reasons"]):
             problems.append(f"Priority for {tid} does not match its message.")
         if model is not None and isinstance(row["predicted_category"], str):
             if classifier.predict(row["message"], model).label != row["predicted_category"]:

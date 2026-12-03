@@ -5,8 +5,8 @@ tickets. It reads each customer message, explains its results in plain English, 
 clear line between **model predictions**, **rule-based outputs**, **statistics** and
 **AI-generated suggestions**.
 
-> **Project status:** in active development — Phases 1–10 of 12 are complete.
-> Remaining: final testing and documentation/deployment. Pages for those features say so instead of showing made-up
+> **Project status:** in active development — Phases 1–11 of 12 are complete.
+> Remaining: final documentation and deployment guidance. Pages for those features say so instead of showing made-up
 > results.
 
 ## What works today
@@ -77,8 +77,9 @@ python scripts\train_model.py
 python scripts\evaluate_sentiment.py
 python scripts\evaluate_priority.py
 
-# 5. Run the tests
+# 5. Run the tests (all, or the quick set in a few seconds)
 python -m pytest -q
+python -m pytest -q -m "not ui and not slow"
 
 # 6. Start the app (opens http://localhost:8501)
 streamlit run app.py
@@ -127,6 +128,15 @@ the reason shown; drafts are never sent to customers automatically.
   averages.
 - First-time guidance: a one-click sample on Home, a getting-started checklist, step
   indicators, friendly empty states, and technical details kept on the About page's tabs.
+
+## Testing and performance
+
+- **386 tests** (pytest), including headless tests of every Streamlit page. Every item in the
+  brief's testing list is mapped to the tests that check it in `docs/TESTING.md`.
+- `python scripts/benchmark.py` measures each step on 1,000 / 10,000 / 50,000 synthetic tickets
+  and writes `docs/PERFORMANCE.md` for your machine. In the build environment (2 CPUs),
+  analysing 50,000 tickets took about 3 s for categories and 4 s for priority; dashboard
+  figures take well under a second once the analysis is cached.
 
 ## Data
 
@@ -200,7 +210,7 @@ this is a consistency check, not proof the rules suit a real support team.
 | 8 | Optional AI response suggestions with safe fallback | ✅ Done |
 | 9 | Analytics dashboard and reports | ✅ Done |
 | 10 | UI/UX refinement | ✅ Done |
-| 11 | Testing, debugging, performance | Planned |
+| 11 | Testing, debugging, performance | ✅ Done |
 | 12 | Documentation and deployment | Planned |
 
 The full plan is in `docs/PHASE1_PLAN.md`.
