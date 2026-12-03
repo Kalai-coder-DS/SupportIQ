@@ -13,6 +13,7 @@ BADGES = {
     "stat": "Statistic",
     "ai": "AI suggestion — not sent",
     "synthetic": "Synthetic demo data",
+    "template": "Template — not AI",
 }
 
 
@@ -301,3 +302,58 @@ def priority_view(result) -> None:
     explain(meaning, why, next_step)
     st.caption("Rules can miss problems described in unusual words, and they don't know your "
                "business policies. Always read the ticket before acting on its priority.")
+
+
+def suggested_reply_section(message: str, category: str | None, priority: str | None,
+                            tone: str | None, key_prefix: str, on_save_note=None) -> None:
+    """Draft a reply on request. Never sends anything; the agent edits and sends it."""
+    import hashlib
+
+    from supportiq.ai import suggest
+
+    configured, status = suggest.ai_status()
+    if configured:
+        st.caption(f"AI service: **{escape_md(status)}**. When you click the button, the "
+                   "message is sent to this service with emails, phone and card numbers "
+                   "masked. Customer and ticket IDs are not sent.")
+    else:
+        st.caption(f"AI drafting is off — {escape_md(status)} A rule-based template will be "
+                   "used instead. See *About → AI replies* to switch it on.")
+
+    fingerprint = hashlib.sha256(f"{message}|{category}|{priority}|{tone}".encode()).hexdigest()
+    state_key = f"{key_prefix}_reply"
+    stored = st.session_state.get(state_key)
+    if stored and stored["fp"] != fingerprint:
+        stored = None
+    label = "Draft a reply with AI" if configured else "Create a reply template"
+    if st.button(label, key=f"{key_prefix}_draft"):
+        with st.spinner("Drafting…"):
+            result = suggest.suggest_reply(message, category, priority, tone, use_ai=configured)
+        stored = {"fp": fingerprint, "result": result}
+        st.session_state[state_key] = stored
+        st.session_state[f"{key_prefix}_reply_text"] = result.text
+    if not stored:
+        return
+
+    r = stored["result"]
+    st.markdown(badge("ai" if r.source == "ai" else "template"), unsafe_allow_html=True)
+    if r.source == "ai":
+        st.caption(escape_md(r.note or "") + (f" · {r.redacted_items} personal-data item(s) "
+                   "masked before sending" if r.redacted_items else ""))
+    elif configured:
+        st.warning(escape_md(r.note or "The AI service could not be used."))
+    if r.warnings:
+        st.warning("**Check before sending:** " + " ".join(escape_md(w) for w in r.warnings))
+    edited = st.text_area("Suggested reply (edit freely — nothing is sent automatically)",
+                          key=f"{key_prefix}_reply_text", height=230)
+    explain("A starting point for your reply, written for this ticket."
+            if r.source == "ai" else "A fixed starting point for this kind of ticket.",
+            ["Text in [square brackets] marks facts you need to fill in, such as an order "
+             "status or a refund timeline.",
+             "It was told not to promise refunds, dates or actions that haven't been "
+             "confirmed — but it can still make mistakes."],
+            "Check every fact, fill in the brackets, then copy the reply into your email or "
+            "helpdesk tool yourself.")
+    if on_save_note is not None and st.button("Save this draft as an internal note",
+                                              key=f"{key_prefix}_save_note"):
+        on_save_note(edited)

@@ -9,7 +9,7 @@ from supportiq.ui import components as ui
 
 ui.page_header("Analyse Ticket",
                "Paste a customer message to see how SupportIQ reads it, what kind of problem it is "
-               "about, the tone of its wording and how urgent it looks.")
+               "about, the tone of its wording, how urgent it looks, and a suggested reply.")
 
 SAMPLES = {
     "Delayed paid order": "I paid for my order three days ago, but I still haven't received "
@@ -65,11 +65,17 @@ if analysed is not None:
         ui.sentiment_view(None, unavailable_message=str(exc))
 
     st.subheader("4. Priority")
-    ui.priority_view(score_priority(analysed, tone))
+    prio = score_priority(analysed, tone)
+    ui.priority_view(prio)
 
-    st.subheader("Still to come")
-    st.info("A suggested reply (Phase 8) will appear here once it is built. Nothing is shown "
-            "for it yet, rather than a made-up result.")
+    st.subheader("5. Suggested reply")
+    try:
+        category = predict(analysed).label
+    except ModelUnavailableError:
+        category = None
+    ui.suggested_reply_section(analysed, category, prio.level,
+                               tone_result.label if tone is not None else None,
+                               key_prefix="an")
 else:
     st.caption("Results appear here after you click **Analyse**. Messages typed here are not "
                "saved — use *Submit Ticket* to save a ticket.")

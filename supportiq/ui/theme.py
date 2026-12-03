@@ -39,6 +39,7 @@ section[data-testid="stSidebar"] {{ background-color: {COLORS['sidebar']}; }}
 .siq-badge.rule      {{ background: #FBF1DC; color: #7A5A12; border-color: #F1DDAE; }}
 .siq-badge.stat      {{ background: #EEF1F2; color: #4C5558; border-color: #DCE2E3; }}
 .siq-badge.ai        {{ background: #EEEBFC; color: #4B3DB8; border-color: #D8D2F7; }}
+.siq-badge.template  {{ background: #FBF1DC; color: #7A5A12; border-color: #F1DDAE; }}
 .siq-badge.synthetic {{ background: #FDEBE6; color: #9A3B24; border-color: #F7CFC4; }}
 
 .siq-flow {{ display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 6px 0 4px; }}

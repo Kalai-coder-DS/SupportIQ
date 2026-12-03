@@ -5,8 +5,8 @@ tickets. It reads each customer message, explains its results in plain English, 
 clear line between **model predictions**, **rule-based outputs**, **statistics** and
 **AI-generated suggestions**.
 
-> **Project status:** in active development — Phases 1–7 of 12 are complete.
-> AI reply suggestions and the analytics dashboard are planned and not yet built. Pages for those features say so instead of showing made-up
+> **Project status:** in active development — Phases 1–8 of 12 are complete.
+> The analytics dashboard and reports are planned and not yet built. Pages for those features say so instead of showing made-up
 > results.
 
 ## What works today
@@ -21,6 +21,7 @@ clear line between **model predictions**, **rule-based outputs**, **statistics**
 | Category model | TF-IDF + linear models compared with cross-validation; honest test and real-world-style evaluation (see below) |
 | Tone of wording | Rule-based sentiment (VADER word list + a few support-specific words), with the words that drove each result |
 | Priority | Transparent points system (Low / Medium / High / Critical) that quotes the words behind every point; security and fraud reports are always Critical |
+| Suggested replies | Optional AI-drafted reply (Anthropic or OpenAI-compatible), with personal data masked and risky promises flagged; rule-based templates when AI is off. Never sent automatically |
 | Demo data | 3,000 **synthetic** tickets across 8 categories, generated with a fixed seed |
 
 ## Tech stack
@@ -41,6 +42,7 @@ supportiq/
   nlp/                  Text preprocessing and detail extraction
   sentiment/            Rule-based sentiment (VADER) with explanations
   priority/             Rule-based priority points system
+  ai/                   Optional AI reply drafting, safeguards and templates
   models/               Category model training, evaluation and prediction
   ui/                   Theme, shared components, app state
 scripts/                Build sample data, data quality report, train the category model
@@ -91,6 +93,23 @@ On macOS/Linux use `python3 -m venv .venv` and `source .venv/bin/activate`.
 
 CSV uploads need only `ticket_id` and `message`; dates use `YYYY-MM-DD [HH:MM[:SS]]`.
 See `docs/data_dictionary.md` for every column and validation rule.
+
+## Optional AI replies
+
+The app works fully without an AI service: replies then come from rule-based templates, clearly
+labelled as such. To switch AI drafting on, copy `.env.example` to `.env` and set:
+
+```
+SUPPORTIQ_LLM_PROVIDER=anthropic        # or: openai (also OpenAI-compatible services)
+SUPPORTIQ_LLM_API_KEY=your-key-here
+SUPPORTIQ_LLM_MODEL=                    # required for openai
+```
+
+`.env` is git-ignored, so the key is never uploaded. Safeguards: nothing is sent until an agent
+clicks *Draft a reply*; emails, phone and card numbers are masked first and customer/ticket IDs
+are not sent; the AI is told not to promise refunds, dates, amounts or actions; every draft is
+checked by fixed rules for risky promises; failures and timeouts fall back to a template with
+the reason shown; drafts are never sent to customers automatically.
 
 ## Data
 
@@ -161,7 +180,7 @@ this is a consistency check, not proof the rules suit a real support team.
 | 5 | Ticket category classification (TF-IDF + linear models, honest evaluation) | ✅ Done |
 | 6 | Sentiment analysis (rule-based, labelled as such) | ✅ Done |
 | 7 | Transparent priority and urgency scoring | ✅ Done |
-| 8 | Optional AI response suggestions with safe fallback | Planned |
+| 8 | Optional AI response suggestions with safe fallback | ✅ Done |
 | 9 | Analytics dashboard and reports | Planned |
 | 10 | UI/UX refinement | Planned |
 | 11 | Testing, debugging, performance | Planned |

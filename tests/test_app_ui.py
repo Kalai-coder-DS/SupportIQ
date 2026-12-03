@@ -26,6 +26,8 @@ PAGES = ["home", "submit_ticket", "analyse_ticket", "ticket_management", "dashbo
 def temp_db(tmp_path, monkeypatch):
     import streamlit as st
     monkeypatch.setattr(config, "DB_PATH", tmp_path / "ui_test.db")
+    # Never call a real AI service from tests, even if a .env file is present.
+    monkeypatch.delenv("SUPPORTIQ_LLM_PROVIDER", raising=False)
     st.cache_resource.clear()
     yield
     st.cache_resource.clear()
@@ -126,3 +128,13 @@ def test_analyse_page_shows_priority_with_reasons():
     labels = {m.label: m.value for m in at.metric}
     assert labels.get("Priority") in {"High", "Critical"}
     assert any("Money taken" in m.value for m in at.markdown)
+
+
+def test_reply_template_when_ai_is_off():
+    at = AppTest.from_file(app_file("app_pages/analyse_ticket.py"), default_timeout=TIMEOUT).run()
+    at.button(key="sample_Double charge").click().run()
+    at.button(key="an_go").click().run()
+    at.button(key="an_draft").click().run()
+    no_exceptions(at)
+    draft = at.text_area(key="an_reply_text").value
+    assert draft.startswith("Hello [Customer name],") and "[Agent name]" in draft

@@ -22,7 +22,7 @@ st.table({
               "4 Text preprocessing", "5 Category model", "6 Sentiment", "7 Priority",
               "8 AI replies", "9 Dashboard & reports", "10 UI polish", "11 Testing",
               "12 Docs & deployment"],
-    "Status": ["Done", "Done", "Done", "Done", "Done", "Done", "Done", "Planned",
+    "Status": ["Done", "Done", "Done", "Done", "Done", "Done", "Done", "Done",
                "Planned", "Planned", "Planned", "Planned"],
 })
 
@@ -214,3 +214,33 @@ def _priority_section() -> None:
 
 st.divider()
 _priority_section()
+
+
+def _ai_section() -> None:
+    st.subheader("AI replies (optional)")
+    from supportiq.ai import suggest
+    configured, status = suggest.ai_status()
+    if configured:
+        st.success(f"AI drafting is **on**: {status}.")
+    else:
+        st.info(f"AI drafting is **off**. {status} Replies use rule-based templates instead.")
+    st.markdown(
+        "**How to switch it on:** copy `.env.example` to `.env` in the project folder, set "
+        "`SUPPORTIQ_LLM_PROVIDER` (`anthropic` or `openai`), `SUPPORTIQ_LLM_API_KEY` and, for "
+        "OpenAI-compatible services, `SUPPORTIQ_LLM_MODEL`. Restart the app. The key stays in "
+        "your `.env` file, which is never uploaded to GitHub.\n\n"
+        "**Safeguards:**\n"
+        "- Nothing is sent until an agent clicks *Draft a reply*. Drafts are **never sent to "
+        "customers** automatically.\n"
+        "- Emails, phone numbers and card numbers are masked first; customer and ticket IDs "
+        "are not sent.\n"
+        "- The AI is told not to promise refunds, dates, amounts or actions, and to use "
+        "[placeholders] for facts it doesn't have.\n"
+        "- Every draft is checked by fixed rules for risky promises (\"we have refunded\", "
+        "\"within 3 days\", money amounts, requests for card numbers) and the agent is warned.\n"
+        "- If the service is down, slow or misconfigured, a template is used and the reason "
+        "is shown.")
+
+
+st.divider()
+_ai_section()

@@ -132,8 +132,29 @@ with left:
         except vader.SentimentUnavailableError as exc:
             ui.sentiment_view(None, unavailable_message=str(exc))
         st.divider()
-        ui.priority_view(score_priority(ticket["message"], tone))
-        st.caption("A suggested reply will be added in Phase 8.")
+        prio = score_priority(ticket["message"], tone)
+        ui.priority_view(prio)
+
+    with st.container(border=True):
+        st.markdown("**Suggested reply**")
+
+        def _save_draft(text, _tid=ticket["ticket_id"]):
+            try:
+                repo.add_note(ws, _tid, "Draft reply (not sent):\n" + text, author="SupportIQ draft")
+            except ValueError as exc:
+                st.error(str(exc))
+            else:
+                st.session_state["flash"] = "Draft saved as an internal note."
+                st.rerun()
+
+        try:
+            _cat = predict(ticket["message"]).label
+        except ModelUnavailableError:
+            _cat = None
+        ui.suggested_reply_section(ticket["message"], _cat, prio.level,
+                                   tone_result.label if tone is not None else None,
+                                   key_prefix=f"tm_{ticket['ticket_id']}",
+                                   on_save_note=_save_draft)
 
 with right:
     with st.container(border=True):
